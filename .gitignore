@@ -1,0 +1,23 @@
+# Environnements et caches Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets : ne jamais commiter
+.env
+.env.*
+!.env.exemple
+!.env.example
+
+# Journaux, exports et fichiers temporaires
+*.log
+*.pdf
+*.tmp
+
+# Vercel
+.vercel/
+
+# Systèmes
+.DS_Store
+Thumbs.db

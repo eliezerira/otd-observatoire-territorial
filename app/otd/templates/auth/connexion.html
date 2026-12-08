@@ -1,0 +1,28 @@
+{% extends "auth/base.html" %}
+{% block titre %}Se connecter{% endblock %}
+{% block contenu %}
+<div class="auth-tete">
+  <h1>Se connecter</h1>
+  <p>Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>
+</div>
+
+<form class="auth-form" data-auth="connexion" novalidate>
+  <label class="auth-champ">Adresse e-mail
+    <input type="email" name="email" autocomplete="email" placeholder="prenom.nom@exemple.fr" required>
+  </label>
+  <div class="auth-champ">
+    <span class="auth-ligne"><label for="mdp">Mot de passe</label> <a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></span>
+    <span class="auth-mdp">
+      <input type="password" id="mdp" name="mot_de_passe" autocomplete="current-password" required>
+      <button type="button" class="auth-afficher" aria-controls="mdp">Afficher</button>
+    </span>
+  </div>
+  <label class="auth-case">
+    <input type="checkbox" name="rester_connecte">Rester connecté sur cet appareil
+  </label>
+  <p class="auth-erreur" role="alert" hidden></p>
+  <button type="submit" class="auth-bouton">Se connecter</button>
+</form>
+
+<a href="/" class="auth-sans-compte">Continuer sans compte</a>
+{% endblock %}

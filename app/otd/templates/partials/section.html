@@ -1,0 +1,46 @@
+<article class="theme" data-axe="{{ s.axe.id }}">
+  <div class="theme-tete">
+    <div class="theme-titres">
+      <div class="surtitre">Thème {{ s.num }} · {{ s.axe.pilier }}</div>
+      <h2>{{ s.axe.nom }}</h2>
+      <p>{{ s.axe.question }}</p>
+    </div>
+    <button type="button" class="bouton-retirer" data-retirer="{{ s.axe.id }}">Retirer ce thème</button>
+  </div>
+
+  <div class="theme-corps">
+    <section class="bloc-carte" aria-label="Carte : {{ s.principal.libelle }}">
+      <div>
+        <div class="carte-titre">{{ s.principal.libelle }} ({{ s.principal.unite }})</div>
+        <div class="carte-sous">{{ territoire.nom }} · maille commune · {{ millesime }}</div>
+      </div>
+      <div class="carte" data-code="{{ s.principal.code }}" data-territoire="{{ territoire.id }}"
+           data-titre="{{ s.principal.libelle }} ({{ s.principal.unite }})"
+           data-unite="{{ s.principal.unite }}" data-decimales="{{ s.principal.decimales }}"
+           data-sources="{{ s.axe.sources }}" data-territoire-nom="{{ territoire.nom }}" data-millesime="{{ millesime }}"></div>
+      <div class="carte-pied">
+        <div class="legende">
+          <span class="legende-min">Faible</span>
+          <span class="nuance n1"></span><span class="nuance n2"></span><span class="nuance n3"></span><span class="nuance n4"></span><span class="nuance n5"></span>
+          <span class="legende-max">Élevé</span>
+        </div>
+        <div class="sources">Sources : {{ s.axe.sources }}</div>
+      </div>
+    </section>
+
+    <aside class="bloc-indicateurs">
+      {% for k in s.indicateurs %}
+      <div class="kpi{% if loop.first %} kpi-principal{% endif %}">
+        <div class="kpi-nom">{{ k.ind.libelle }}</div>
+        <div class="kpi-valeur"><span>{{ k.valeur|fmt(k.ind.decimales) }}</span> <span class="kpi-unite">{{ k.ind.unite }}</span></div>
+        <div class="kpi-evol">Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}</div>
+      </div>
+      {% endfor %}
+      <div class="kpi graphique-bloc">
+        <div class="graphique-titre">Évolution {{ periode[0] }} – {{ periode[1] }}</div>
+        <div class="graphique-sous">{{ s.principal.libelle }}, moyenne du territoire</div>
+        <div class="graphique" data-serie='{{ s.serie|tojson }}' data-unite="{{ s.principal.unite }}" data-decimales="{{ s.principal.decimales }}"></div>
+      </div>
+    </aside>
+  </div>
+</article>

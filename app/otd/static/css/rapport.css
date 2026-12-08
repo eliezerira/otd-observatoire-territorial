@@ -1,0 +1,62 @@
+/* Dossier PDF de l'observatoire : mise en page A4 portrait.
+   Largeur utile : 210 mm - 2 x 12 mm de marge = 186 mm. */
+
+:root {
+  --bleu: #0B3D91; --bleu-fonce: #082C6B; --or: #D4A72C; --encre: #0F1E33;
+  --gris: #4A5A70; --bord: #DCE3EC; --fond-carte: #EEF3F9;
+  --f-titre: 'Bricolage Grotesque', sans-serif;
+  --f-texte: 'Instrument Sans', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', monospace;
+}
+* { box-sizing: border-box; }
+@page { size: A4; }
+html, body { margin: 0; }
+body { width: 186mm; color: var(--encre); font-family: var(--f-texte); font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.surtitre { font-family: var(--f-mono); font-size: 8.5pt; color: var(--bleu); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* Page de garde */
+.garde { height: 268mm; display: flex; flex-direction: column; justify-content: space-between; border-top: 4mm solid var(--bleu); border-bottom: 1.5mm solid var(--or); padding: 10mm 4mm 6mm; }
+.garde-haut { display: flex; align-items: center; gap: 4mm; }
+.logo { width: 12mm; height: 12mm; border-radius: 2.5mm; background: var(--bleu); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6mm; padding: 2.2mm; }
+.logo .c1 { background: #B3C8EA; } .logo .c2 { background: #6F96D4; } .logo .c3 { background: #FFFFFF; } .logo .c4 { background: var(--or); }
+.marque-nom { font-family: var(--f-titre); font-weight: 800; font-size: 16pt; letter-spacing: -0.02em; }
+.marque-nom span { font-weight: 400; color: var(--bleu); }
+.garde-centre h1 { margin: 3mm 0 2mm; font-family: var(--f-titre); font-size: 40pt; font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; }
+.garde-sous { margin: 0; color: var(--gris); font-size: 12pt; }
+.sommaire { border: 1px solid var(--bord); border-radius: 3mm; padding: 5mm 6mm; }
+.sommaire-titre { font-family: var(--f-titre); font-weight: 700; font-size: 13pt; margin-bottom: 2mm; }
+.sommaire ol { margin: 0; padding-left: 6mm; display: flex; flex-direction: column; gap: 1.8mm; font-size: 11pt; font-weight: 600; }
+.sommaire-pilier { display: inline-block; min-width: 50mm; font-family: var(--f-mono); font-size: 7.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gris); }
+.garde-pied p { margin: 1.5mm 0 0; font-size: 8.5pt; color: var(--gris); }
+.avertissement { color: #6B4E00 !important; background: #FBF3DC; border: 1px solid #EBD48A; border-radius: 1.5mm; padding: 1.5mm 3mm; }
+
+/* Une page par thème */
+.r-theme { break-before: page; display: flex; flex-direction: column; gap: 3mm; }
+.r-theme h2 { margin: 0; font-family: var(--f-titre); font-size: 22pt; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.question { margin: 0 0 1mm; color: var(--gris); font-size: 10.5pt; }
+
+.bloc-carte { border: 1px solid var(--bord); border-radius: 3mm; padding: 4mm; display: flex; flex-direction: column; gap: 2mm; }
+.carte-titre { font-weight: 600; font-size: 11pt; }
+.carte-sous { color: var(--gris); font-size: 8.5pt; }
+.carte, .carte-image { width: 100%; height: 98mm; border-radius: 2mm; background: var(--fond-carte); display: block; object-fit: cover; }
+.carte-pied { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1mm 4mm; }
+.legende { display: flex; align-items: center; gap: 1.5mm; font-size: 8.5pt; color: var(--gris); white-space: nowrap; }
+.nuance { width: 9mm; height: 3.2mm; }
+.n1 { background: #E4ECF8; } .n2 { background: #B3C8EA; } .n3 { background: #6F96D4; } .n4 { background: #2F62B5; } .n5 { background: #0B3D91; }
+.attribution { font-size: 7.5pt; color: var(--gris); white-space: nowrap; }
+
+.r-indicateurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.kpi { border: 1px solid var(--bord); border-radius: 3mm; padding: 3mm 3.5mm; display: flex; flex-direction: column; gap: 1.2mm; break-inside: avoid; }
+.kpi-principal { border-color: var(--bleu); }
+.kpi-nom { font-size: 8.5pt; color: var(--gris); min-height: 2.4em; }
+.kpi-valeur span:first-child { font-family: var(--f-mono); font-size: 16pt; font-weight: 600; color: var(--bleu); letter-spacing: -0.02em; }
+.kpi-unite { color: var(--gris); font-size: 9pt; }
+.kpi-evol { font-size: 8pt; color: var(--gris); }
+.kpi-code { font-family: var(--f-mono); font-size: 7pt; color: #8A98AB; }
+
+.r-graphique { border: 1px solid var(--bord); border-radius: 3mm; padding: 3mm 4mm; break-inside: avoid; }
+.graphique-titre { font-weight: 600; font-size: 9pt; }
+.graphique { height: 40mm; width: 100%; }
+
+.sources { margin: 0; font-size: 8pt; color: var(--gris); }

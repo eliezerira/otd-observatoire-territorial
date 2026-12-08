@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Observatoire territorial dynamique — vue par axe</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="a467cd70-d8e3-45b8-a26f-7c9f6773014d" data-page="Main.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B3D91}a:hover{color:#082C6B}
+button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F7FB; color: #0F1E33; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 14px">
+  <header style="background: #FFFFFF; border-bottom: 3px solid #D4A72C">
+    <div style="max-width: 1440px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px">
+      <div style="display: flex; align-items: center; gap: 12px; flex: 1 1 260px">
+        <div style="width: 36px; height: 36px; border-radius: 8px; background: #0B3D91; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 7px; box-sizing: border-box" aria-hidden="true">
+          <span style="background: #B3C8EA"></span><span style="background: #6F96D4"></span><span style="background: #FFFFFF"></span>
+          <span style="background: #6F96D4"></span><span style="background: #D4A72C"></span><span style="background: #B3C8EA"></span>
+          <span style="background: #FFFFFF"></span><span style="background: #B3C8EA"></span><span style="background: #6F96D4"></span>
+        </div>
+        <div>
+          <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.02em">Observatoire <span style="font-weight: 400; font-style: normal; color: #0B3D91">territorial dynamique</span></div>
+          <div style="color: #4A5A70; font-size: 12px">Données nationales · mises à jour automatiques</div>
+        </div>
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4A5A70">Territoire
+        <select style="height: 40px; border: 1px solid #C7D1DE; border-radius: 8px; padding: 0 12px; font-size: 14px; color: #0F1E33; background: #FFFFFF; font-weight: 600">
+          <option>Nantes Métropole</option>
+          <option>Rennes Métropole</option>
+          <option>Ajouter un territoire…</option>
+        </select>
+      </label>
+      <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4A5A70">Commune
+        <input type="search" placeholder="Rechercher une commune…" style="height: 40px; width: 220px; border: 1px solid #C7D1DE; border-radius: 8px; padding: 0 12px; font-size: 14px">
+      </label>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <a href="#" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid #0B3D91; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px; color: #0B3D91; background: #FFFFFF">Se connecter</a>
+        <a href="#" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px; color: #0F1E33; background: #D4A72C">S’inscrire</a>
+      </div>
+    </div>
+  </header>
+
+  <div style="max-width: 1440px; margin: 0 auto; padding: 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <nav aria-label="Thèmes d’étude" style="flex: 1 1 240px; max-width: 280px; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0 4px">
+        <div>
+          <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: -0.01em">Thèmes d’étude</div>
+          <div style="font-size: 12px; color: #4A5A70">Plusieurs choix possibles</div>
+        </div>
+        <button type="button" onClick="{{clearAll}}" style="min-height: 32px; border: 0; background: transparent; color: #0B3D91; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0 4px">Tout effacer</button>
+      </div>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #4A5A70; font-weight: 600; padding: 0 8px 4px">{{g.nom}}</div>
+          <sc-for list="{{g.items}}" as="a" hint-placeholder-count="3">
+            <button type="button" aria-pressed="{{a.on}}" onClick="{{a.pick}}" style="text-align: left; min-height: 44px; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; display: flex; gap: 10px; align-items: center; font-size: 14px; background: {{a.bg}}; color: {{a.color}}; font-weight: {{a.weight}}">
+              <span style="width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; flex: none; box-sizing: border-box; border: 2px solid {{a.boxBorder}}; background: {{a.boxBg}}">
+                <sc-if value="{{a.on}}" hint-placeholder-val="{{ false }}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+                </sc-if>
+              </span>
+              <span>{{a.n}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #0B3D91; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase">Nantes Métropole · millésime 2025 · maille IRIS</div>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 40px; font-weight: 800; line-height: 1.05; letter-spacing: -0.025em">{{titre}}</h1>
+        <p style="margin: 0; color: #4A5A70; font-size: 15px">Chaque thème coché à gauche ajoute sa carte et ses indicateurs ci-dessous.</p>
+      </div>
+
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border: 2px dashed #C7D1DE; border-radius: 12px; padding: 48px 24px; text-align: center; color: #4A5A70; font-size: 15px">Aucun thème sélectionné. Cochez un ou plusieurs thèmes dans la colonne de gauche.</div>
+      </sc-if>
+
+      <sc-for list="{{sections}}" as="s" hint-placeholder-count="2">
+        <article style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 1px solid #DCE3EC">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between">
+            <div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 360px">
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #0B3D91; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase">Thème {{s.num}} · {{s.p}}</div>
+              <h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em">{{s.n}}</h2>
+              <p style="margin: 0; color: #4A5A70; font-size: 14px">{{s.q}}</p>
+            </div>
+            <button type="button" onClick="{{s.remove}}" style="min-height: 40px; padding: 0 14px; border: 1px solid #C7D1DE; border-radius: 8px; background: #FFFFFF; cursor: pointer; font-size: 13px; font-weight: 600; color: #0F1E33">Retirer ce thème</button>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+            <section aria-label="Carte" style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+              <div>
+                <div style="font-weight: 600; font-size: 15px">{{s.indPrincipal}}</div>
+                <div style="color: #4A5A70; font-size: 12px">Nantes Métropole · maille IRIS · 2025</div>
+              </div>
+              <div style="position: relative; background: #EEF3F9; border-radius: 10px; padding: 14px">
+                <div style="display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); grid-template-rows: repeat(16, minmax(0, 1fr)); gap: 2px; aspect-ratio: 3 / 2; width: 100%">
+                  <sc-for list="{{s.cells}}" as="c" hint-placeholder-count="96">
+                    <div style="background: {{c.bg}}; border-radius: 2px"></div>
+                  </sc-for>
+                </div>
+                <div style="position: absolute; top: 22px; right: 22px; display: flex; flex-direction: column; gap: 6px">
+                  <button type="button" aria-label="Zoom avant" style="width: 36px; height: 36px; border: 1px solid #C7D1DE; border-radius: 8px; background: #FFFFFF; font-size: 18px; cursor: pointer; color: #0F1E33">+</button>
+                  <button type="button" aria-label="Zoom arrière" style="width: 36px; height: 36px; border: 1px solid #C7D1DE; border-radius: 8px; background: #FFFFFF; font-size: 18px; cursor: pointer; color: #0F1E33">−</button>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4A5A70">
+                  <span>Faible</span>
+                  <span style="width: 28px; height: 12px; background: #E4ECF8"></span><span style="width: 28px; height: 12px; background: #B3C8EA"></span><span style="width: 28px; height: 12px; background: #6F96D4"></span><span style="width: 28px; height: 12px; background: #2F62B5"></span><span style="width: 28px; height: 12px; background: #0B3D91"></span>
+                  <span>Élevé</span>
+                  <span style="width: 28px; height: 12px; background: #9FC6CF; margin-left: 12px"></span><span>Loire</span>
+                </div>
+                <div style="font-size: 12px; color: #4A5A70">Sources : {{s.s}}</div>
+              </div>
+            </section>
+
+            <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+              <sc-for list="{{s.inds}}" as="k" hint-placeholder-count="3">
+                <div style="background: #FFFFFF; border: 1px solid {{k.border}}; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+                  <div style="font-size: 12px; color: #4A5A70">{{k.nom}}</div>
+                  <div style="display: flex; align-items: baseline; gap: 6px">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 600; color: #0B3D91; letter-spacing: -0.02em">[valeur]</span>
+                    <span style="color: #4A5A70">{{k.unite}}</span>
+                  </div>
+                  <div style="font-size: 12px; color: #4A5A70">Évolution sur 5 ans : [écart]</div>
+                </div>
+              </sc-for>
+              <div style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+                <div style="font-weight: 600; font-size: 13px">Évolution 2016 – 2025</div>
+                <div style="display: flex; align-items: flex-end; gap: 6px; height: 90px" aria-hidden="true">
+                  <sc-for list="{{s.bars}}" as="b" hint-placeholder-count="10">
+                    <div style="flex: 1; background: {{b.bg}}; height: {{b.h}}; border-radius: 4px 4px 0 0"></div>
+                  </sc-for>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: #4A5A70"><span>2016</span><span>2025</span></div>
+              </div>
+            </aside>
+          </div>
+        </article>
+      </sc-for>
+
+      <section aria-label="Télécharger la production" style="background: #0B3D91; color: #FFFFFF; border-radius: 14px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 320px">
+          <div style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.01em">Télécharger votre production</div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #DCE6F5">{{resume}}</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #DCE6F5">Format
+            <select style="height: 44px; border: 0; border-radius: 8px; padding: 0 12px; font-size: 14px; color: #0F1E33; background: #FFFFFF; font-weight: 600">
+              <sc-for list="{{formats}}" as="f" hint-placeholder-count="2">
+                <option>{{f}}</option>
+              </sc-for>
+            </select>
+          </label>
+          <button type="button" style="height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: #D4A72C; color: #0F1E33; font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 10l5 5 5-5"></path><path d="M5 20h14"></path></svg>Télécharger
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: [3, 1] };
+  }
+  renderVals() {
+    const S = this.state;
+    const AXES = [
+      { id: 1, p: 'Cadre de vie & services', n: 'Accessibilité aux équipements', q: 'Tous les habitants ont-ils un accès équitable aux services essentiels ?', s: 'BPE (INSEE), BD TOPO (IGN), Filosofi', i: [['Temps d’accès médian au médecin, à pied', 'min'], ['Population à plus de 15 min d’une école', '%'], ['Équipements accessibles en 20 min en TC', 'nb']] },
+      { id: 6, p: 'Cadre de vie & services', n: 'Commerces de proximité', q: 'Quels secteurs perdent leur offre commerciale ?', s: 'SIRENE, BPE (INSEE), OpenStreetMap', i: [['Commerces pour 1 000 habitants', 'nb'], ['Solde créations – fermetures', 'nb/an'], ['Distance au commerce alimentaire', 'm']] },
+      { id: 8, p: 'Cadre de vie & services', n: 'Espaces verts et nature en ville', q: 'Les habitants ont-ils un accès satisfaisant aux espaces verts ?', s: 'OpenStreetMap, OCS GE (IGN), INSEE', i: [['Espaces verts par habitant', 'm²/hab'], ['Population à moins de 300 m d’un espace vert', '%'], ['Couverture végétale', '%']] },
+      { id: 2, p: 'Foncier & habitat', n: 'Urbanisation et consommation foncière', q: 'Quels espaces sont progressivement urbanisés ?', s: 'OCS GE (IGN), Cerema', i: [['Consommation d’espaces naturels et agricoles', 'ha/an'], ['Surface artificialisée', '%'], ['Urbanisation à moins de 500 m d’un arrêt TC', '%']] },
+      { id: 3, p: 'Foncier & habitat', n: 'Logement et pression immobilière', q: 'Où la tension immobilière est-elle la plus forte ?', s: 'DVF (DGFiP), LOVAC (Cerema), Sitadel', i: [['Prix médian au m² des appartements', '€/m²'], ['Vacance structurelle du parc privé', '%'], ['Logements autorisés pour 1 000 habitants', '‰']] },
+      { id: 9, p: 'Foncier & habitat', n: 'Zones d’activité économique', q: 'Quelle capacité d’accueil reste-t-il dans les zones d’activité ?', s: 'SIRENE, cadastre, OCS GE', i: [['Surface disponible', 'ha'], ['Établissements par hectare', 'nb/ha'], ['Parcelles sans établissement actif', '%']] },
+      { id: 4, p: 'Mobilités', n: 'Mobilités domicile-travail', q: 'Quelles dépendances entre communes pour aller travailler ?', s: 'MOBPRO (INSEE), GTFS', i: [['Actifs travaillant hors de leur commune', '%'], ['Part modale de la voiture', '%'], ['Dépendance au premier pôle d’emploi', '%']] },
+      { id: 5, p: 'Environnement & risques', n: 'Îlots de chaleur urbains', q: 'Quels quartiers sont les plus exposés et vulnérables à la chaleur ?', s: 'Landsat 8/9, Sentinel-2, INSEE', i: [['Température de surface estivale', '°C'], ['Indice de végétation (NDVI)', 'indice'], ['75 ans et plus en zone chaude', '%']] },
+      { id: 7, p: 'Environnement & risques', n: 'Risques naturels', q: 'Quels enjeux sont exposés aux risques naturels ?', s: 'Géorisques, BD TOPO (IGN), INSEE', i: [['Population en zone inondable', '%'], ['Établissements sensibles exposés', 'nb'], ['Indice de vulnérabilité', 'score']] }
+    ];
+    const toggle = (id) => this.setState({ sel: S.sel.includes(id) ? S.sel.filter((x) => x !== id) : [...S.sel, id] });
+    const pillars = ['Cadre de vie & services', 'Foncier & habitat', 'Mobilités', 'Environnement & risques'];
+    const groups = pillars.map((p) => ({ nom: p, items: AXES.filter((a) => a.p === p).map((a) => {
+      const on = S.sel.includes(a.id);
+      return { n: a.n, on, bg: on ? '#E4ECF8' : 'transparent', color: on ? '#082C6B' : '#0F1E33', weight: on ? 600 : 400, boxBg: on ? '#0B3D91' : '#FFFFFF', boxBorder: on ? '#0B3D91' : '#8A98AB', pick: () => toggle(a.id) };
+    }) }));
+    const pal = ['#E4ECF8', '#B3C8EA', '#6F96D4', '#2F62B5', '#0B3D91'];
+    const cellsFor = (seed) => {
+      const out = [];
+      for (let r = 0; r < 16; r++) {
+        for (let c = 0; c < 24; c++) {
+          const x = (c + 0.5) / 24, y = (r + 0.5) / 16;
+          const d = Math.pow((x - 0.5) / 0.47, 2) + Math.pow((y - 0.5) / 0.44, 2) + 0.07 * Math.sin(x * 13 + 1.1) + 0.06 * Math.cos(y * 11 + 0.4);
+          let bg = 'transparent';
+          if (d < 1) {
+            if (Math.abs(y - (0.56 + 0.07 * Math.sin(x * 7))) < 0.035) { bg = '#9FC6CF'; } else {
+              const v = 1 - Math.sqrt(d) * 0.85 + 0.18 * Math.sin(x * 9 + y * 7 + seed);
+              bg = pal[Math.max(0, Math.min(4, Math.floor(v * 5)))];
+            }
+          }
+          out.push({ bg });
+        }
+      }
+      return out;
+    };
+    const sections = S.sel.map((id, k) => {
+      const a = AXES.find((x) => x.id === id);
+      const seed = id * 1.7;
+      return {
+        num: String(k + 1), p: a.p, n: a.n, q: a.q, s: a.s, indPrincipal: a.i[0][0],
+        inds: a.i.map((x, j) => ({ nom: x[0], unite: x[1], border: j === 0 ? '#0B3D91' : '#DCE3EC' })),
+        cells: cellsFor(seed),
+        bars: Array.from({ length: 10 }, (_, b) => ({ h: Math.round(35 + 45 * (0.5 + 0.5 * Math.sin(b * 0.6 + seed))) + '%', bg: b === 9 ? '#D4A72C' : '#B3C8EA' })),
+        remove: () => toggle(id)
+      };
+    });
+    const nSel = S.sel.length;
+    const formats = ['Dossier PDF (cartes + indicateurs)', 'Cartes en images (PNG, ZIP)', 'Indicateurs (CSV)', 'Données géographiques (GeoPackage)'];
+    return {
+      groups, sections, formats,
+      empty: nSel === 0,
+      titre: nSel === 0 ? 'Choisissez vos thèmes' : nSel === 1 ? '1 thème sélectionné' : nSel + ' thèmes sélectionnés',
+      resume: nSel + (nSel > 1 ? ' cartes · ' : ' carte · ') + (nSel * 3) + ' indicateurs · Nantes Métropole · 2025',
+      clearAll: () => this.setState({ sel: [] })
+    };
+  }
+}
+</script>
+</body>
+</html>

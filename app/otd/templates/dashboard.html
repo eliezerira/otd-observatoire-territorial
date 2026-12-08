@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observatoire territorial dynamique · {{ territoire.nom }}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230B3D91'/%3E%3Crect x='14' y='14' width='8' height='8' fill='%23D4A72C'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <link href="{{ url_for('static', path='css/otd.css') }}" rel="stylesheet">
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="{{ url_for('static', path='js/otd.js') }}" defer></script>
+</head>
+<body data-pdf-mode="{{ pdf_mode }}">
+<form id="filtres" hx-get="/fragments/contenu" hx-target="#contenu" hx-swap="innerHTML" hx-trigger="otd-refresh"
+      hx-indicator="#contenu" onsubmit="return false">
+  <header class="entete">
+    <div class="entete-inner">
+      <div class="marque">
+        <div class="logo" aria-hidden="true">
+          <span class="c1"></span><span class="c2"></span><span class="c3"></span>
+          <span class="c2"></span><span class="c4"></span><span class="c1"></span>
+          <span class="c3"></span><span class="c1"></span><span class="c2"></span>
+        </div>
+        <div>
+          <div class="marque-nom">Observatoire <span>territorial dynamique</span></div>
+          <div class="marque-sous">Données nationales · mises à jour automatiques</div>
+        </div>
+      </div>
+      <label class="champ">Territoire
+        <select name="territoire" id="territoire">
+          {% for t in territoires %}
+          <option value="{{ t.id }}" {% if t.id == territoire.id %}selected{% endif %}>{{ t.nom }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="champ">Commune
+        <input type="search" id="recherche-commune" list="communes" placeholder="Rechercher une commune…" autocomplete="off">
+      </label>
+      {% include "partials/communes.html" %}
+      <div class="compte">
+        <a href="/connexion" class="bouton bouton-contour">Se connecter</a>
+        <a href="/inscription" class="bouton bouton-or">S’inscrire</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="page">
+    <nav class="themes" aria-label="Thèmes d’étude">
+      <div class="themes-tete">
+        <div>
+          <div class="themes-titre">Thèmes d’étude</div>
+          <div class="themes-sous">Plusieurs choix possibles</div>
+        </div>
+        <button type="button" class="lien-bouton" id="tout-effacer">Tout effacer</button>
+      </div>
+      {% for pilier, axes_pilier in piliers %}
+      <fieldset class="pilier">
+        <legend class="pilier-nom">{{ pilier }}</legend>
+        {% for a in axes_pilier %}
+        <label class="axe-choix">
+          <input type="checkbox" name="axe" value="{{ a.id }}" {% if a.id in selection %}checked{% endif %}>
+          <span class="case" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
+          </span>
+          <span>{{ a.nom }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+      {% endfor %}
+    </nav>
+
+    <main id="contenu" class="contenu" aria-live="polite">
+      {% include "partials/contenu.html" %}
+    </main>
+  </div>
+</form>
+</body>
+</html>

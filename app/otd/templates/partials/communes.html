@@ -1,0 +1,3 @@
+<datalist id="communes"{% if fragment %} hx-swap-oob="true"{% endif %}>
+  {% for c in communes %}<option value="{{ c.nom }}"></option>{% endfor %}
+</datalist>

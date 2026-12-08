@@ -1,0 +1,36 @@
+<div class="intro">
+  <div class="surtitre">{{ territoire.nom }} · millésime {{ millesime }} · maille commune</div>
+  <h1>{% if not sections %}Choisissez vos thèmes{% elif sections|length == 1 %}1 thème sélectionné{% else %}{{ sections|length }} thèmes sélectionnés{% endif %}</h1>
+  <p>Chaque thème coché à gauche ajoute sa carte et ses indicateurs ci-dessous.</p>
+  <p class="avertissement">Démonstration : les valeurs des indicateurs sont fictives. Les contours des communes sont réels.</p>
+</div>
+
+{% if not sections %}
+<div class="vide">Aucun thème sélectionné. Cochez un ou plusieurs thèmes dans la colonne de gauche.</div>
+{% endif %}
+
+{% for s in sections %}
+{% include "partials/section.html" %}
+{% endfor %}
+
+<section class="export" aria-label="Télécharger la production">
+  <div class="export-texte">
+    <div class="export-titre">Télécharger votre production</div>
+    <div class="export-resume">{{ sections|length }} carte{{ 's' if sections|length > 1 }} · {{ sections|length * 3 }} indicateurs · {{ territoire.nom }} · {{ millesime }}</div>
+  </div>
+  <div class="export-actions">
+    <label class="champ champ-clair">Format
+      <select id="format-export">
+        <option value="pdf" selected>Dossier PDF (cartes + indicateurs)</option>
+        <option value="csv">Indicateurs seuls (CSV)</option>
+        <option value="png">Cartes seules (PNG)</option>
+        <option value="gpkg" disabled>Données géographiques GeoPackage (bientôt)</option>
+      </select>
+    </label>
+    <button type="button" class="bouton-telecharger" id="exporter" {% if not sections %}disabled{% endif %}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 10l5 5 5-5"></path><path d="M5 20h14"></path></svg>Télécharger
+    </button>
+  </div>
+</section>
+
+{% if fragment %}{% include "partials/communes.html" %}{% endif %}

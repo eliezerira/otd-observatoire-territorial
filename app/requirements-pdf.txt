@@ -1,0 +1,4 @@
+# Génération du dossier PDF côté serveur (mode "serveur", en local).
+# Inutile sur Vercel, où le PDF passe par l'impression du navigateur.
+-r requirements.txt
+playwright

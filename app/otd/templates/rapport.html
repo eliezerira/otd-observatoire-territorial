@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Dossier OTD · {{ territoire.nom }} · {{ date_generation }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+  <link href="{{ url_for('static', path='css/rapport.css') }}" rel="stylesheet">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="{{ url_for('static', path='js/otd.js') }}" defer></script>
+{% if imprimer %}
+<style>
+  @page { margin: 12mm 12mm 16mm; }
+  .consigne-impression { position: sticky; top: 0; z-index: 10; margin: 0 0 6mm; padding: 4mm 5mm; background: #0B3D91; color: #fff; font-size: 10.5pt; border-bottom: 1mm solid #D4A72C; }
+  .consigne-impression button { margin-left: 3mm; font: inherit; font-weight: 700; padding: 1.5mm 4mm; border: 0; border-radius: 1.5mm; background: #D4A72C; color: #0F1E33; cursor: pointer; }
+  @media screen { body { margin: 0 auto; } }
+  @media print { .consigne-impression { display: none; } }
+</style>
+{% endif %}
+</head>
+<body data-mode="rapport"{% if imprimer %} data-imprimer="1"{% endif %}>
+{% if imprimer %}<div class="consigne-impression">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».<button type="button" onclick="window.print()">Imprimer / enregistrer</button></div>{% endif %}
+
+<section class="garde">
+  <div class="garde-haut">
+    <div class="logo" aria-hidden="true">
+      <span class="c1"></span><span class="c2"></span><span class="c3"></span>
+      <span class="c2"></span><span class="c4"></span><span class="c1"></span>
+      <span class="c3"></span><span class="c1"></span><span class="c2"></span>
+    </div>
+    <div class="marque-nom">Observatoire <span>territorial dynamique</span></div>
+  </div>
+
+  <div class="garde-centre">
+    <div class="surtitre">Dossier territorial · millésime {{ millesime }}</div>
+    <h1>{{ territoire.nom }}</h1>
+    <p class="garde-sous">{{ sections|length }} thème{{ 's' if sections|length > 1 }} d’étude · {{ sections|length * 3 }} indicateurs · maille commune</p>
+  </div>
+
+  <div class="sommaire">
+    <div class="sommaire-titre">Sommaire</div>
+    <ol>
+      {% for s in sections %}
+      <li><span class="sommaire-pilier">{{ s.axe.pilier }}</span>{{ s.axe.nom }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  <div class="garde-pied">
+    <p class="avertissement">Document de démonstration : les valeurs des indicateurs sont fictives. Les contours des communes sont réels (IGN, via geo.api.gouv.fr).</p>
+    <p>Généré le {{ date_generation }} · Fond de carte © OpenFreeMap, © contributeurs OpenStreetMap</p>
+  </div>
+</section>
+
+{% for s in sections %}
+<article class="r-theme">
+  <div class="surtitre">Thème {{ s.num }} · {{ s.axe.pilier }}</div>
+  <h2>{{ s.axe.nom }}</h2>
+  <p class="question">{{ s.axe.question }}</p>
+
+  <section class="bloc-carte">
+    <div class="carte-titre">{{ s.principal.libelle }} ({{ s.principal.unite }})</div>
+    <div class="carte-sous">{{ territoire.nom }} · maille commune · {{ millesime }}</div>
+    <div class="carte" data-code="{{ s.principal.code }}" data-territoire="{{ territoire.id }}"
+         data-titre="{{ s.principal.libelle }} ({{ s.principal.unite }})"
+         data-unite="{{ s.principal.unite }}" data-decimales="{{ s.principal.decimales }}"></div>
+    <div class="carte-pied">
+      <div class="legende">
+        <span class="legende-min">Faible</span>
+        <span class="nuance n1"></span><span class="nuance n2"></span><span class="nuance n3"></span><span class="nuance n4"></span><span class="nuance n5"></span>
+        <span class="legende-max">Élevé</span>
+      </div>
+      <div class="attribution">5 classes par quantiles · © OpenFreeMap, © OpenStreetMap</div>
+    </div>
+  </section>
+
+  <div class="r-indicateurs">
+    {% for k in s.indicateurs %}
+    <div class="kpi{% if loop.first %} kpi-principal{% endif %}">
+      <div class="kpi-nom">{{ k.ind.libelle }}</div>
+      <div class="kpi-valeur"><span>{{ k.valeur|fmt(k.ind.decimales) }}</span> <span class="kpi-unite">{{ k.ind.unite }}</span></div>
+      <div class="kpi-evol">Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}</div>
+      <div class="kpi-code">{{ k.ind.code }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="r-graphique">
+    <div class="graphique-titre">Évolution {{ periode[0] }} – {{ periode[1] }} · {{ s.principal.libelle }}, moyenne du territoire pondérée par la population</div>
+    <div class="graphique" data-serie='{{ s.serie|tojson }}' data-unite="{{ s.principal.unite }}" data-decimales="{{ s.principal.decimales }}"></div>
+  </div>
+
+  <p class="sources">Sources : {{ s.axe.sources }}. Valeurs de l’indicateur : fictives (démonstration).</p>
+</article>
+{% endfor %}
+
+</body>
+</html>

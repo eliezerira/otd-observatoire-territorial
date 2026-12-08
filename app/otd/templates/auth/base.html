@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}{% endblock %} · Observatoire territorial dynamique</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230B3D91'/%3E%3Crect x='14' y='14' width='8' height='8' fill='%23D4A72C'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', path='css/otd.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', path='css/auth.css') }}" rel="stylesheet">
+  <script src="{{ url_for('static', path='js/auth.js') }}" defer></script>
+</head>
+<body class="auth">
+  <aside class="auth-panneau">
+    <a href="/" class="auth-marque">
+      <span class="auth-logo" aria-hidden="true">
+        <span class="c1"></span><span class="c2"></span><span class="c3"></span>
+        <span class="c2"></span><span class="c4"></span><span class="c1"></span>
+        <span class="c3"></span><span class="c1"></span><span class="c2"></span>
+      </span>
+      <span class="auth-marque-nom">Observatoire <span>territorial dynamique</span></span>
+    </a>
+    <div class="auth-accroche">
+      <div class="auth-surtitre">Votre espace</div>
+      <h2>Les données de votre territoire, thème par thème.</h2>
+      <p>Avec un compte, téléchargez vos cartes et indicateurs, retrouvez vos sélections de thèmes et accédez aux territoires de votre collectivité.</p>
+    </div>
+    <div class="auth-mosaique" aria-hidden="true">
+      {% for c in mosaique %}<span style="background: {{ c }}"></span>{% endfor %}
+    </div>
+  </aside>
+
+  <main class="auth-principal">
+    <div class="auth-colonne">
+      {% block contenu %}{% endblock %}
+      <p class="auth-demo">Version de démonstration : aucun compte n’est créé et aucune donnée saisie n’est envoyée.</p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends "auth/base.html" %}
+{% block titre %}Mot de passe oublié{% endblock %}
+{% block contenu %}
+<a href="/connexion" class="auth-retour">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Retour à la connexion
+</a>
+
+<div class="auth-etape" data-etape="formulaire">
+  <div class="auth-tete">
+    <h1>Mot de passe oublié</h1>
+    <p>Indiquez l’adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+  </div>
+  <form class="auth-form" data-auth="mot-de-passe" novalidate>
+    <label class="auth-champ">Adresse e-mail
+      <input type="email" name="email" autocomplete="email" placeholder="prenom.nom@exemple.fr" required>
+    </label>
+    <p class="auth-erreur" role="alert" hidden></p>
+    <button type="submit" class="auth-bouton">Envoyer le lien</button>
+  </form>
+</div>
+
+<div class="auth-etape auth-carte" data-etape="envoye" hidden>
+  <h1>Lien envoyé</h1>
+  <p>Si un compte existe avec cette adresse, vous allez recevoir un lien de réinitialisation valable 1 heure.</p>
+  <a href="/connexion" class="auth-bouton auth-bouton-court">Retour à la connexion</a>
+</div>
+{% endblock %}
