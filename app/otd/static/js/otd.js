@@ -91,6 +91,16 @@
       id: "selection", type: "line", source: "indicateur", filter: ["==", ["get", "insee"], ""],
       paint: { "line-color": OR, "line-width": 3 },
     }, avant);
+    if (donnees.equipements) {
+      map.addSource("equipements", { type: "geojson", data: donnees.equipements });
+      map.addLayer({
+        id: "equipements", type: "circle", source: "equipements",
+        paint: {
+          "circle-color": OR, "circle-stroke-color": "#0F1E33", "circle-stroke-width": 0.6,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 2, 13, 5, 16, 8],
+        },
+      });
+    }
   }
 
   function remplirLegende(el, { min, max }) {
@@ -104,6 +114,14 @@
     const dec = Number(el.dataset.decimales);
     const bulle = new maplibregl.Popup({ closeButton: false, closeOnClick: false });
     map.on("mousemove", "aplat", (e) => {
+      if (map.getLayer("equipements")) {
+        const point = map.queryRenderedFeatures(e.point, { layers: ["equipements"] })[0];
+        if (point) {
+          const { type, nb } = point.properties;
+          bulle.setLngLat(e.lngLat).setHTML(`<strong>${type}</strong>${nb > 1 ? `${nb} à cette adresse` : ""}`).addTo(map);
+          return;
+        }
+      }
       const p = e.features[0].properties;
       map.getCanvas().style.cursor = "pointer";
       bulle.setLngLat(e.lngLat).setHTML(`<strong>${p.nom}</strong>${fmt(p.valeur, dec)} ${el.dataset.unite}`).addTo(map);
@@ -143,6 +161,7 @@
     const serie = JSON.parse(el.dataset.serie);
     const dec = Number(el.dataset.decimales);
     const unite = el.dataset.unite;
+    const evolution = el.dataset.type === "evolution";
     const chart = echarts.init(el, null, { renderer: "svg" });
     chart.setOption({
       animation: !RAPPORT,
@@ -152,14 +171,17 @@
         valueFormatter: (v) => `${fmt(v, dec)} ${unite}`,
       },
       xAxis: {
-        type: "category", data: serie.map((p) => p.annee),
+        type: "category", data: serie.map((p) => p.libelle),
         axisTick: { show: false }, axisLine: { lineStyle: { color: "#C7D1DE" } },
-        axisLabel: { color: "#4A5A70", fontSize: 10, fontFamily: "Instrument Sans" },
+        axisLabel: {
+          color: "#4A5A70", fontSize: 10, fontFamily: "Instrument Sans",
+          ...(evolution ? {} : { interval: 0, width: 62, overflow: "break" }),
+        },
       },
       yAxis: {
-        // l'axe démarre sous le minimum de la série, sinon la plus petite barre a une hauteur nulle
+        // évolution : l'axe démarre sous le minimum de la série ; répartition : à zéro
         type: "value", splitNumber: 3,
-        min: (e) => Math.max(0, e.min - (e.max - e.min) * 0.4),
+        min: evolution ? (e) => Math.max(0, e.min - (e.max - e.min) * 0.4) : 0,
         splitLine: { lineStyle: { color: "#EEF3F9" } },
         axisLabel: { color: "#4A5A70", fontSize: 10, fontFamily: "Instrument Sans", formatter: (v) => fmt(v, dec) },
       },
@@ -167,7 +189,7 @@
         type: "bar", barCategoryGap: "25%",
         data: serie.map((p, i) => ({
           value: p.valeur,
-          itemStyle: { color: i === serie.length - 1 ? OR : "#B3C8EA", borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: !evolution ? "#6F96D4" : i === serie.length - 1 ? OR : "#B3C8EA", borderRadius: [4, 4, 0, 0] },
         })),
       }],
     });
@@ -281,7 +303,7 @@
       ctx.fillText(`${el.dataset.territoireNom} · maille commune · ${el.dataset.millesime}`, marge, Math.round(50 * ratio));
       ctx.drawImage(source, marge, haut);
       ctx.fillText(
-        `Sources : ${el.dataset.sources} · valeurs fictives de démonstration · fond © OpenFreeMap, OpenStreetMap · généré le ${date}`,
+        `Sources : ${el.dataset.sources} · ${el.dataset.reel === "1" ? "données réelles" : "valeurs fictives de démonstration"} · fond © OpenFreeMap, OpenStreetMap · généré le ${date}`,
         marge, haut + h + Math.round(26 * ratio));
       telecharger(toile.toDataURL("image/png"), `otd_${el.dataset.territoire}_${el.dataset.code}.png`);
     });

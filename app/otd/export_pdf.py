@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 PIED_DE_PAGE = """
 <div style="width:100%; font-family: Arial, sans-serif; font-size:8px; color:#4A5A70; padding:0 12mm;
             display:flex; justify-content:space-between;">
-  <span>Observatoire territorial dynamique · données de démonstration fictives</span>
+  <span>Observatoire territorial dynamique · version de démonstration</span>
   <span>Page <span class="pageNumber"></span> / <span class="totalPages"></span></span>
 </div>"""
 

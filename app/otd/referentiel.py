@@ -51,17 +51,17 @@ PILIERS = ["Cadre de vie & services", "Foncier & habitat", "Mobilités", "Enviro
 AXES = [
     Axe(1, "Cadre de vie & services", "Accessibilité aux équipements",
         "Tous les habitants ont-ils un accès équitable aux services essentiels ?",
-        "BPE (INSEE), BD TOPO (IGN), Filosofi", [
-            Indicateur("ACC_01", "Temps d’accès médian au médecin généraliste, à pied", "min", 5, 25),
-            Indicateur("ACC_02", "Population à plus de 15 min d’une école élémentaire", "%", 0, 40),
-            Indicateur("ACC_03", "Équipements de proximité accessibles en 20 min en TC", "nb", 5, 60, 0),
+        "BPE 2025 et accès aux équipements 2025 (INSEE)", [
+            Indicateur("ACC_01", "Distance moyenne au médecin généraliste le plus proche", "m", 100, 3000, 0),
+            Indicateur("ACC_02", "Population à plus de 1 km d’une école élémentaire", "%", 0, 40),
+            Indicateur("ACC_03", "Équipements et services pour 1 000 habitants", "nb", 5, 60),
         ]),
     Axe(6, "Cadre de vie & services", "Commerces de proximité",
         "Quels secteurs perdent leur offre commerciale ?",
-        "SIRENE, BPE (INSEE), OpenStreetMap", [
-            Indicateur("COM_01", "Commerces de proximité pour 1 000 habitants", "nb", 1, 12),
+        "BPE 2025 et accès aux équipements 2025 (INSEE), SIRENE", [
+            Indicateur("COM_01", "Commerces alimentaires de proximité pour 1 000 habitants", "nb", 0, 5, 2),
             Indicateur("COM_02", "Solde créations – fermetures de commerces", "nb/an", -20, 30, 0),
-            Indicateur("COM_03", "Distance au commerce alimentaire le plus proche", "m", 100, 2000, 0),
+            Indicateur("COM_03", "Distance moyenne à l’épicerie ou au supermarché le plus proche", "m", 100, 2000, 0),
         ]),
     Axe(8, "Cadre de vie & services", "Espaces verts et nature en ville",
         "Les habitants ont-ils un accès satisfaisant aux espaces verts ?",

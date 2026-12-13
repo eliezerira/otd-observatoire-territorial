@@ -21,3 +21,6 @@ __pycache__/
 # Systèmes
 .DS_Store
 Thumbs.db
+
+# Données brutes téléchargées par le pipeline
+donnees_brutes/

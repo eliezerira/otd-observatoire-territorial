@@ -60,3 +60,9 @@ body { width: 186mm; color: var(--encre); font-family: var(--f-texte); font-size
 .graphique { height: 40mm; width: 100%; }
 
 .sources { margin: 0; font-size: 8pt; color: var(--gris); }
+
+/* Badge réel / fictif et points des équipements */
+.badge { display: inline-block; padding: 0.2mm 1.8mm; border-radius: 99px; font-size: 7pt; font-weight: 600; white-space: nowrap; }
+.badge-reel { background: #E1F3E8; color: #17603A; }
+.badge-fictif { background: #FBF3DC; color: #6B4E00; }
+.legende-point { width: 2.2mm; height: 2.2mm; border-radius: 50%; background: #D4A72C; border: 1px solid #0F1E33; margin-left: 2mm; flex: none; }

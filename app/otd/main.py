@@ -20,7 +20,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import donnees_demo as demo
+from . import donnees
 from .referentiel import (
     AXE_PAR_ID, AXES, AXES_DEFAUT, INDICATEUR_PAR_CODE, MILLESIME_COURANT, MILLESIMES,
     PILIERS, TERRITOIRE_DEFAUT, TERRITOIRE_PAR_ID, TERRITOIRES,
@@ -78,22 +78,27 @@ def contexte(request: Request, terr: str, axes: list[int]) -> dict:
             "principal": principal,
             "indicateurs": [{
                 "ind": ind,
-                "valeur": demo.agregat(ind.code, terr),
-                "evolution": evolution(ind.unite, demo.agregat(ind.code, terr, debut_evol),
-                                       demo.agregat(ind.code, terr), ind.decimales),
+                "valeur": donnees.agregat(ind.code, terr),
+                "reel": donnees.est_reel(ind.code),
+                # pas d'évolution pour les données réelles : un seul millésime
+                "evolution": None if donnees.est_reel(ind.code) else evolution(
+                    ind.unite, donnees.agregat(ind.code, terr, debut_evol),
+                    donnees.agregat(ind.code, terr), ind.decimales),
             } for ind in axe.indicateurs],
-            "serie": demo.serie(principal.code, terr),
+            "nature": donnees.nature_axes([axe_id]),
+            "graphique": donnees.graphique(principal.code, terr),
+            "points": donnees.POINTS_PAR_INDICATEUR.get(principal.code, []),
         })
     return {
         "request": request,
         "territoire": TERRITOIRE_PAR_ID[terr],
         "territoires": TERRITOIRES,
-        "communes": [f["properties"] for f in demo.communes(terr)],
+        "communes": [f["properties"] for f in donnees.communes(terr)],
         "piliers": [(p, [a for a in AXES if a.pilier == p]) for p in PILIERS],
         "selection": axes,
         "sections": sections,
+        "nature": donnees.nature_axes(axes),
         "millesime": MILLESIME_COURANT,
-        "periode": (MILLESIMES[0], MILLESIMES[-1]),
         "debut_evol": debut_evol,
         "pdf_mode": PDF_MODE,
     }
@@ -185,7 +190,7 @@ def api_export_pdf(request: Request, territoire: str | None = None, axe: list[st
 def api_carte(code: str, territoire: str = TERRITOIRE_DEFAUT):
     if code not in INDICATEUR_PAR_CODE or territoire not in TERRITOIRE_PAR_ID:
         raise HTTPException(404, "Indicateur ou territoire inconnu")
-    return JSONResponse(demo.carte(code, territoire))
+    return JSONResponse(donnees.carte(code, territoire))
 
 
 @app.get("/api/export.csv")
@@ -199,12 +204,16 @@ def api_export_csv(territoire: str | None = None, axe: list[str] | None = Query(
     for axe_id in axes:
         axe_obj = AXE_PAR_ID[axe_id]
         for ind in axe_obj.indicateurs:
-            for f in demo.communes(terr):
+            nature = "donnee_reelle" if donnees.est_reel(ind.code) else "donnee_fictive_demo"
+            for f in donnees.communes(terr):
                 p = f["properties"]
                 for annee in MILLESIMES:
+                    v = donnees.valeur(ind.code, p["code"], annee)
+                    if v is None:  # millésime indisponible
+                        continue
                     ecrivain.writerow([terr, axe_obj.nom, ind.code, ind.libelle, ind.unite, "commune", p["code"],
-                                       p["nom"], annee, fmt(demo.valeur(ind.code, p["code"], annee), ind.decimales)
-                                       .replace(" ", ""), "donnee_fictive_demo"])
+                                       p["nom"], annee, fmt(v, ind.decimales)
+                                       .replace(" ", ""), nature])
     nom = f"otd_{terr}_{MILLESIME_COURANT}_indicateurs.csv"
     return Response("﻿" + tampon.getvalue(), media_type="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{nom}"'})

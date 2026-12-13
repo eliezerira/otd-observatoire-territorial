@@ -49,7 +49,7 @@
   </div>
 
   <div class="garde-pied">
-    <p class="avertissement">Document de démonstration : les valeurs des indicateurs sont fictives. Les contours des communes sont réels (IGN, via geo.api.gouv.fr).</p>
+    {% if nature != 'reel' %}<p class="avertissement">Document de démonstration : {% if nature == 'mixte' %}seuls les indicateurs marqués « Données réelles » décrivent la réalité, les autres sont fictifs.{% else %}les valeurs des indicateurs sont fictives.{% endif %} Les contours des communes sont réels (IGN, via geo.api.gouv.fr).</p>{% endif %}
     <p>Généré le {{ date_generation }} · Fond de carte © OpenFreeMap, © contributeurs OpenStreetMap</p>
   </div>
 </section>
@@ -71,6 +71,7 @@
         <span class="legende-min">Faible</span>
         <span class="nuance n1"></span><span class="nuance n2"></span><span class="nuance n3"></span><span class="nuance n4"></span><span class="nuance n5"></span>
         <span class="legende-max">Élevé</span>
+        {% for groupe, libelle in s.points %}<span class="legende-point"></span><span>{{ libelle }}</span>{% endfor %}
       </div>
       <div class="attribution">5 classes par quantiles · © OpenFreeMap, © OpenStreetMap</div>
     </div>
@@ -81,18 +82,18 @@
     <div class="kpi{% if loop.first %} kpi-principal{% endif %}">
       <div class="kpi-nom">{{ k.ind.libelle }}</div>
       <div class="kpi-valeur"><span>{{ k.valeur|fmt(k.ind.decimales) }}</span> <span class="kpi-unite">{{ k.ind.unite }}</span></div>
-      <div class="kpi-evol">Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}</div>
+      <div class="kpi-evol">{% if k.reel %}Millésime {{ millesime }}{% else %}Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}{% endif %} <span class="badge badge-{{ 'reel' if k.reel else 'fictif' }}">{{ 'Données réelles' if k.reel else 'Fictif' }}</span></div>
       <div class="kpi-code">{{ k.ind.code }}</div>
     </div>
     {% endfor %}
   </div>
 
   <div class="r-graphique">
-    <div class="graphique-titre">Évolution {{ periode[0] }} – {{ periode[1] }} · {{ s.principal.libelle }}, moyenne du territoire pondérée par la population</div>
-    <div class="graphique" data-serie='{{ s.serie|tojson }}' data-unite="{{ s.principal.unite }}" data-decimales="{{ s.principal.decimales }}"></div>
+    <div class="graphique-titre">{{ s.graphique.titre }}{% if s.graphique.type == 'evolution' %} · {{ s.principal.libelle }}, moyenne du territoire pondérée par la population{% endif %}</div>
+    <div class="graphique" data-type="{{ s.graphique.type }}" data-serie='{{ s.graphique.points|tojson }}' data-unite="{{ s.graphique.unite }}" data-decimales="{{ s.graphique.decimales }}"></div>
   </div>
 
-  <p class="sources">Sources : {{ s.axe.sources }}. Valeurs de l’indicateur : fictives (démonstration).</p>
+  <p class="sources">Sources : {{ s.axe.sources }}. {% if s.nature == 'reel' %}Données réelles.{% elif s.nature == 'mixte' %}Données réelles, sauf indicateurs marqués « Fictif ».{% else %}Valeurs fictives (démonstration).{% endif %}</p>
 </article>
 {% endfor %}
 

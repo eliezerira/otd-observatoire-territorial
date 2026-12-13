@@ -66,27 +66,3 @@ def seuils(valeurs: list[float], nb_classes: int = 5) -> list[float]:
 
 def classe(x: float, bornes: list[float]) -> int:
     return sum(x >= b for b in bornes)
-
-
-def carte(code: str, territoire_id: str) -> dict:
-    """FeatureCollection prête pour MapLibre, avec la légende."""
-    vals = valeurs_communes(code, territoire_id)
-    bornes = seuils(list(vals.values()))
-    features = []
-    for f in communes(territoire_id):
-        insee = f["properties"]["code"]
-        features.append({
-            "type": "Feature",
-            "geometry": f["geometry"],
-            "properties": {
-                "insee": insee,
-                "nom": f["properties"]["nom"],
-                "valeur": vals[insee],
-                "classe": classe(vals[insee], bornes),
-            },
-        })
-    return {
-        "type": "FeatureCollection",
-        "features": features,
-        "legende": {"seuils": bornes, "couleurs": PALETTE, "min": min(vals.values()), "max": max(vals.values())},
-    }
