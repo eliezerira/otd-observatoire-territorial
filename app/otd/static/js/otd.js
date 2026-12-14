@@ -10,6 +10,7 @@
 
   const FOND_DE_CARTE = "https://tiles.openfreemap.org/styles/positron";
   const OR = "#D4A72C";
+  const COULEUR_FLUX = "#E8590C";
   const RAPPORT = document.body.dataset.mode === "rapport";
   const cartes = new Map();      // élément .carte -> { map, donnees }
   const graphiques = new Set();  // instances ECharts
@@ -37,6 +38,21 @@
     return couche ? couche.id : undefined;
   }
 
+  /** Charge les icônes SVG des équipements présents, dessinées en 3x pour rester nettes à l'impression. */
+  function chargerIcones(map, equipements) {
+    const noms = new Set(equipements ? equipements.features.map((f) => f.properties.icone) : []);
+    return Promise.all([...noms].map(async (nom) => {
+      const img = new Image();
+      img.src = `/static/icones/${nom}.svg`;
+      try { await img.decode(); } catch { return; } // sans icône, le point coloré reste visible
+      const toile = document.createElement("canvas");
+      toile.width = toile.height = 120;
+      const ctx = toile.getContext("2d");
+      ctx.drawImage(img, 0, 0, 120, 120);
+      if (!map.hasImage(nom)) map.addImage(nom, ctx.getImageData(0, 0, 120, 120), { pixelRatio: 3 });
+    }));
+  }
+
   /** Crée la carte d'un indicateur. La promesse est résolue quand les aplats sont ajoutés
       (et, en mode rapport, quand la carte est entièrement dessinée puis figée en image). */
   function initCarte(el) {
@@ -58,8 +74,10 @@
     const url = `/api/carte/${el.dataset.code}?territoire=${encodeURIComponent(el.dataset.territoire)}`;
     // "style.load" et non "load" : les aplats s'affichent sans attendre les tuiles du fond de carte
     return Promise.all([fetch(url).then((r) => r.json()), new Promise((ok) => map.once("style.load", ok))])
-      .then(([donnees]) => {
+      .then(async ([donnees]) => {
         if (!cartes.has(el)) return; // carte retirée entre-temps
+        await chargerIcones(map, donnees.equipements);
+        if (!cartes.has(el)) return;
         etat.donnees = donnees;
         ajouterCouches(map, donnees);
         remplirLegende(el, donnees.legende);
@@ -91,13 +109,37 @@
       id: "selection", type: "line", source: "indicateur", filter: ["==", ["get", "insee"], ""],
       paint: { "line-color": OR, "line-width": 3 },
     }, avant);
+    if (donnees.flux) {
+      map.addSource("flux", { type: "geojson", data: donnees.flux });
+      const trait = { "line-cap": "round", "line-sort-key": ["get", "total"] };
+      map.addLayer({
+        id: "flux-lisere", type: "line", source: "flux", layout: trait,
+        paint: { "line-color": "#FFFFFF", "line-opacity": 0.7, "line-width": ["+", ["get", "largeur"], 1.6] },
+      }, avant);
+      map.addLayer({
+        id: "flux", type: "line", source: "flux", layout: trait,
+        paint: { "line-color": COULEUR_FLUX, "line-width": ["get", "largeur"] },
+      }, avant);
+    }
     if (donnees.equipements) {
       map.addSource("equipements", { type: "geojson", data: donnees.equipements });
+      // Tous les équipements en petits points colorés, puis les icônes là où il y a la place :
+      // en zoomant, chaque point finit par afficher la sienne.
       map.addLayer({
         id: "equipements", type: "circle", source: "equipements",
         paint: {
-          "circle-color": OR, "circle-stroke-color": "#0F1E33", "circle-stroke-width": 0.6,
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 2, 13, 5, 16, 8],
+          "circle-color": ["get", "couleur"], "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 0.8,
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 2.2, 13, 4.5],
+        },
+      });
+      map.addLayer({
+        id: "equipements-icones", type: "symbol", source: "equipements",
+        layout: {
+          "icon-image": ["get", "icone"],
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 9, 0.5, 12, 0.65, 15, 0.9],
+          "icon-padding": ["interpolate", ["linear"], ["zoom"], 9, 5, 13, 1, 16, 0],
+          "icon-allow-overlap": ["step", ["zoom"], false, 16, true],
+          "symbol-sort-key": ["-", 0, ["get", "nb"]], // les adresses les plus équipées d'abord
         },
       });
     }
@@ -115,10 +157,21 @@
     const bulle = new maplibregl.Popup({ closeButton: false, closeOnClick: false });
     map.on("mousemove", "aplat", (e) => {
       if (map.getLayer("equipements")) {
-        const point = map.queryRenderedFeatures(e.point, { layers: ["equipements"] })[0];
+        const point = map.queryRenderedFeatures(e.point, { layers: ["equipements-icones", "equipements"] })[0];
         if (point) {
-          const { type, nb } = point.properties;
-          bulle.setLngLat(e.lngLat).setHTML(`<strong>${type}</strong>${nb > 1 ? `${nb} à cette adresse` : ""}`).addTo(map);
+          const { type, nb, detail } = point.properties;
+          bulle.setLngLat(e.lngLat).setHTML(`<strong>${type}</strong>${detail || (nb > 1 ? `${nb} à cette adresse` : "")}`).addTo(map);
+          return;
+        }
+      }
+      if (map.getLayer("flux")) {
+        // tolérance de 3 px : les lignes fines seraient sinon difficiles à viser
+        const { x, y } = e.point;
+        const ligne = map.queryRenderedFeatures([[x - 3, y - 3], [x + 3, y + 3]], { layers: ["flux"] })[0];
+        if (ligne) {
+          const { a, b, ab, ba } = ligne.properties;
+          bulle.setLngLat(e.lngLat).setHTML(
+            `<strong>${a} – ${b}</strong>${a} → ${b} : ${fmt(ab, 0)} actifs<br>${b} → ${a} : ${fmt(ba, 0)} actifs`).addTo(map);
           return;
         }
       }

@@ -5,6 +5,7 @@ Lancement : uvicorn otd.main:app --reload (depuis le dossier app/)
 """
 
 import csv
+import hashlib
 import io
 import math
 import os
@@ -22,7 +23,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import donnees
 from .referentiel import (
-    AXE_PAR_ID, AXES, AXES_DEFAUT, INDICATEUR_PAR_CODE, MILLESIME_COURANT, MILLESIMES,
+    AXE_PAR_ID, AXES, AXES_DEFAUT, INDICATEUR_PAR_CODE, MILLESIME_COURANT,
     PILIERS, TERRITOIRE_DEFAUT, TERRITOIRE_PAR_ID, TERRITOIRES,
 )
 
@@ -55,6 +56,16 @@ def evolution(unite: str, avant: float, apres: float, decimales: int) -> str:
 templates.env.filters["fmt"] = fmt
 
 
+def statique(chemin: str) -> str:
+    """URL d'un fichier statique avec l'empreinte de son contenu : elle change à chaque
+    modification, donc le navigateur ne garde jamais une ancienne version en cache."""
+    empreinte = hashlib.sha256((ICI / "static" / chemin).read_bytes()).hexdigest()[:10]
+    return f"/static/{chemin}?v={empreinte}"
+
+
+templates.env.globals["statique"] = statique
+
+
 def lire_filtres(territoire: str | None, axe: list[str] | None) -> tuple[str, list[int]]:
     """Territoire et axes demandés. Sans paramètre axe : sélection par défaut.
     Avec axe= vide : aucune sélection (l'utilisateur a tout effacé)."""
@@ -80,6 +91,7 @@ def contexte(request: Request, terr: str, axes: list[int]) -> dict:
                 "ind": ind,
                 "valeur": donnees.agregat(ind.code, terr),
                 "reel": donnees.est_reel(ind.code),
+                "millesime": donnees.millesime(ind.code),
                 # pas d'évolution pour les données réelles : un seul millésime
                 "evolution": None if donnees.est_reel(ind.code) else evolution(
                     ind.unite, donnees.agregat(ind.code, terr, debut_evol),
@@ -87,7 +99,9 @@ def contexte(request: Request, terr: str, axes: list[int]) -> dict:
             } for ind in axe.indicateurs],
             "nature": donnees.nature_axes([axe_id]),
             "graphique": donnees.graphique(principal.code, terr),
-            "points": donnees.POINTS_PAR_INDICATEUR.get(principal.code, []),
+            "points": donnees.legende_points(principal.code),
+            "flux": donnees.legende_flux(principal.code),
+            "millesime": donnees.millesime(principal.code),
         })
     return {
         "request": request,
@@ -99,6 +113,7 @@ def contexte(request: Request, terr: str, axes: list[int]) -> dict:
         "sections": sections,
         "nature": donnees.nature_axes(axes),
         "millesime": MILLESIME_COURANT,
+        "millesimes": donnees.millesimes_axes(axes),
         "debut_evol": debut_evol,
         "pdf_mode": PDF_MODE,
     }
@@ -207,9 +222,9 @@ def api_export_csv(territoire: str | None = None, axe: list[str] | None = Query(
             nature = "donnee_reelle" if donnees.est_reel(ind.code) else "donnee_fictive_demo"
             for f in donnees.communes(terr):
                 p = f["properties"]
-                for annee in MILLESIMES:
+                for annee in donnees.annees(ind.code):
                     v = donnees.valeur(ind.code, p["code"], annee)
-                    if v is None:  # millésime indisponible
+                    if v is None:  # sans objet pour cette commune
                         continue
                     ecrivain.writerow([terr, axe_obj.nom, ind.code, ind.libelle, ind.unite, "commune", p["code"],
                                        p["nom"], annee, fmt(v, ind.decimales)

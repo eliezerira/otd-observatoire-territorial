@@ -65,4 +65,7 @@ body { width: 186mm; color: var(--encre); font-family: var(--f-texte); font-size
 .badge { display: inline-block; padding: 0.2mm 1.8mm; border-radius: 99px; font-size: 7pt; font-weight: 600; white-space: nowrap; }
 .badge-reel { background: #E1F3E8; color: #17603A; }
 .badge-fictif { background: #FBF3DC; color: #6B4E00; }
-.legende-point { width: 2.2mm; height: 2.2mm; border-radius: 50%; background: #D4A72C; border: 1px solid #0F1E33; margin-left: 2mm; flex: none; }
+.legende-points { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 1mm 3.5mm; margin: 0; padding: 0; list-style: none; font-size: 8pt; }
+.legende-points li { display: flex; align-items: center; gap: 1.2mm; }
+.legende-points img { width: 4.6mm; height: 4.6mm; }
+.trait-flux { width: 8mm; border-radius: 99px; background: #E8590C; flex: none; }

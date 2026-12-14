@@ -93,10 +93,18 @@ AXES = [
         ]),
     Axe(4, "Mobilités", "Mobilités domicile-travail",
         "Quelles dépendances entre communes pour aller travailler ?",
-        "MOBPRO (INSEE), GTFS", [
+        "Recensement 2023, flux domicile-travail (INSEE)", [
             Indicateur("MOB_01", "Actifs travaillant hors de leur commune", "%", 40, 90),
             Indicateur("MOB_02", "Part modale de la voiture", "%", 40, 85),
-            Indicateur("MOB_03", "Dépendance au premier pôle d’emploi", "%", 20, 70),
+            Indicateur("MOB_03", "Actifs travaillant dans le premier pôle d’emploi hors de leur commune", "%", 20, 70),
+        ]),
+    # Thème ajouté le 2026-12-14
+    Axe(15, "Mobilités", "Bornes de recharge électrique",
+        "Le territoire est-il bien équipé pour recharger une voiture électrique ?",
+        "Base nationale des IRVE (data.gouv.fr)", [
+            Indicateur("REC_01", "Points de recharge pour 1 000 habitants", "nb", 0, 5, 2),
+            Indicateur("REC_02", "Part des points de recharge rapide (50 kW ou plus)", "%", 0, 50),
+            Indicateur("REC_03", "Lieux équipés en bornes de recharge", "nb", 0, 200, 0),
         ]),
     Axe(5, "Environnement & risques", "Îlots de chaleur urbains",
         "Quels quartiers sont les plus exposés et vulnérables à la chaleur ?",

@@ -20,15 +20,16 @@ Puis ouvrir http://127.0.0.1:8765
 |---------|------|
 | `otd/main.py` | Routes : page `/`, fragment HTMX `/fragments/contenu`, page imprimable `/rapport`, API `/api/carte/{code}`, exports `/api/export.pdf` et `/api/export.csv`, pages `/connexion`, `/inscription`, `/mot-de-passe-oublie` |
 | `otd/export_pdf.py` | Génération du dossier PDF (Playwright, processus séparé) |
-| `otd/referentiel.py` | Territoires, 14 thèmes en 6 piliers et 42 indicateurs (préfigure `ref.territoire_observe` et `indic.definition`) |
+| `otd/referentiel.py` | Territoires, 15 thèmes en 6 piliers et 45 indicateurs (préfigure `ref.territoire_observe` et `indic.definition`) |
 | `otd/donnees.py` | Seul point d'accès aux données : valeurs réelles quand elles existent, sinon fictives. Lira `diffusion` dans PostGIS à terme |
-| `otd/indicateurs/bpe.json` | Indicateurs **réels** issus de la BPE, produits par `../pipeline/bpe.py` |
+| `otd/indicateurs/*.json` | Indicateurs **réels**, un fichier par source : `bpe.json` (`../pipeline/bpe.py`), `mobpro.json` (`../pipeline/mobpro.py`) et `irve.json` (`../pipeline/irve.py`). Chaque fichier porte son millésime |
 | `otd/donnees_demo.py` | **Valeurs fictives** déterministes, pour les indicateurs pas encore branchés |
 | `otd/templates/` | `dashboard.html` (page complète), `rapport.html` (dossier PDF), `partials/` (fragments rechargés par HTMX) et `auth/` (connexion, inscription, mot de passe oublié) |
 | `otd/static/css/auth.css`, `otd/static/js/auth.js` | Style et comportement des pages d'authentification (contrôle des champs, écrans de confirmation) |
 | `otd/static/css/otd.css` | Style repris de la maquette |
 | `otd/static/js/otd.js` | Cartes, graphiques, recherche de commune, export PNG/CSV |
-| `otd/static/data/` | Contours réels des communes (geo.api.gouv.fr) et équipements affichés en points (BPE), par territoire |
+| `otd/static/data/` | Contours réels des communes (geo.api.gouv.fr), équipements (BPE) et bornes de recharge (IRVE) affichés en points, lignes de flux domicile-travail, par territoire |
+| `otd/static/icones/` | Icônes des équipements affichés en points. Pictogrammes [Lucide](https://lucide.dev), licence ISC. Type, icône et couleur se règlent dans `ICONES` (`otd/donnees.py`) |
 
 ## Fonctionnement
 
@@ -43,11 +44,11 @@ Puis ouvrir http://127.0.0.1:8765
 
 1. Télécharger ses communes : `https://geo.api.gouv.fr/epcis/<SIREN>/communes?format=geojson&geometry=contour&fields=nom,code,population` vers `otd/static/data/<id>.geojson`
 2. Ajouter une ligne dans `TERRITOIRES` (`otd/referentiel.py`)
-3. Ajouter le fichier d'accès de sa région dans `ACCES` (`../pipeline/bpe.py`), puis relancer le pipeline
+3. Ajouter le fichier d'accès de sa région dans `ACCES` (`../pipeline/bpe.py`) et sa ville-centre dans `VILLE_CENTRE` (`../pipeline/mobpro.py`), puis relancer les trois scripts
 
 ## Limites connues (V1)
 
-- Données réelles pour 5 indicateurs sur 42 (ACC_01, ACC_02, ACC_03, COM_01, COM_03), un seul millésime (2025). Les 37 autres sont fictifs. Un badge le précise sur chaque indicateur, et la colonne `nature` dans le CSV.
+- Données réelles pour 10 indicateurs sur 45, avec un seul millésime par source : ACC_01, ACC_02, ACC_03, COM_01, COM_03 (2025), MOB_01 et MOB_03 (2023), REC_01, REC_02 et REC_03 (2026). Les 35 autres sont fictifs. Un badge le précise sur chaque indicateur, et la colonne `nature` dans le CSV.
 - Tout est affiché à la maille commune. La maille IRIS viendra avec PostGIS et Martin.
 - Les bibliothèques JS sont chargées depuis un CDN (unpkg, jsdelivr). Il faudra les embarquer avant la mise en production.
 - Les pages de connexion, d'inscription et de mot de passe oublié sont visuelles : les champs sont contrôlés dans le navigateur, mais aucun compte n'est créé et rien n'est envoyé au serveur. L'authentification réelle (rôles public, partenaire, interne) viendra avec le back-end.

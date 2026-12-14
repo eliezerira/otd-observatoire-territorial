@@ -6,10 +6,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-  <link href="{{ url_for('static', path='css/rapport.css') }}" rel="stylesheet">
+  <link href="{{ statique('css/rapport.css') }}" rel="stylesheet">
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
-  <script src="{{ url_for('static', path='js/otd.js') }}" defer></script>
+  <script src="{{ statique('js/otd.js') }}" defer></script>
 {% if imprimer %}
 <style>
   @page { margin: 12mm 12mm 16mm; }
@@ -34,7 +34,7 @@
   </div>
 
   <div class="garde-centre">
-    <div class="surtitre">Dossier territorial · millésime {{ millesime }}</div>
+    <div class="surtitre">Dossier territorial · millésime{{ "s" if " et " in millesimes }} {{ millesimes }}</div>
     <h1>{{ territoire.nom }}</h1>
     <p class="garde-sous">{{ sections|length }} thème{{ 's' if sections|length > 1 }} d’étude · {{ sections|length * 3 }} indicateurs · maille commune</p>
   </div>
@@ -62,7 +62,7 @@
 
   <section class="bloc-carte">
     <div class="carte-titre">{{ s.principal.libelle }} ({{ s.principal.unite }})</div>
-    <div class="carte-sous">{{ territoire.nom }} · maille commune · {{ millesime }}</div>
+    <div class="carte-sous">{{ territoire.nom }} · maille commune · {{ s.millesime }}</div>
     <div class="carte" data-code="{{ s.principal.code }}" data-territoire="{{ territoire.id }}"
          data-titre="{{ s.principal.libelle }} ({{ s.principal.unite }})"
          data-unite="{{ s.principal.unite }}" data-decimales="{{ s.principal.decimales }}"></div>
@@ -71,8 +71,19 @@
         <span class="legende-min">Faible</span>
         <span class="nuance n1"></span><span class="nuance n2"></span><span class="nuance n3"></span><span class="nuance n4"></span><span class="nuance n5"></span>
         <span class="legende-max">Élevé</span>
-        {% for groupe, libelle in s.points %}<span class="legende-point"></span><span>{{ libelle }}</span>{% endfor %}
       </div>
+      {% if s.flux %}
+      <ul class="legende-points legende-flux">
+        <li>Actifs échangés entre deux communes :</li>
+        {% for f in s.flux %}<li><span class="trait-flux" style="height: {{ f.largeur }}px"></span>{{ f.actifs|fmt(0) }}</li>{% endfor %}
+        <li>(flux de 200 actifs ou plus)</li>
+      </ul>
+      {% endif %}
+      {% if s.points %}
+      <ul class="legende-points">
+        {% for p in s.points %}<li><img src="{{ statique('icones/' ~ p.icone ~ '.svg') }}" alt="">{{ p.libelle }}</li>{% endfor %}
+      </ul>
+      {% endif %}
       <div class="attribution">5 classes par quantiles · © OpenFreeMap, © OpenStreetMap</div>
     </div>
   </section>
@@ -82,7 +93,7 @@
     <div class="kpi{% if loop.first %} kpi-principal{% endif %}">
       <div class="kpi-nom">{{ k.ind.libelle }}</div>
       <div class="kpi-valeur"><span>{{ k.valeur|fmt(k.ind.decimales) }}</span> <span class="kpi-unite">{{ k.ind.unite }}</span></div>
-      <div class="kpi-evol">{% if k.reel %}Millésime {{ millesime }}{% else %}Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}{% endif %} <span class="badge badge-{{ 'reel' if k.reel else 'fictif' }}">{{ 'Données réelles' if k.reel else 'Fictif' }}</span></div>
+      <div class="kpi-evol">{% if k.reel %}Millésime {{ k.millesime }}{% else %}Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}{% endif %} <span class="badge badge-{{ 'reel' if k.reel else 'fictif' }}">{{ 'Données réelles' if k.reel else 'Fictif' }}</span></div>
       <div class="kpi-code">{{ k.ind.code }}</div>
     </div>
     {% endfor %}

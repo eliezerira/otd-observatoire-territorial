@@ -1,5 +1,5 @@
 <div class="intro">
-  <div class="surtitre">{{ territoire.nom }} · millésime {{ millesime }} · maille commune</div>
+  <div class="surtitre">{{ territoire.nom }} · millésime{{ "s" if " et " in millesimes }} {{ millesimes }} · maille commune</div>
   <h1>{% if not sections %}Choisissez vos thèmes{% elif sections|length == 1 %}1 thème sélectionné{% else %}{{ sections|length }} thèmes sélectionnés{% endif %}</h1>
   <p>Chaque thème coché à gauche ajoute sa carte et ses indicateurs ci-dessous.</p>
   {% if sections and nature != 'reel' %}<p class="avertissement">Démonstration : {% if nature == 'mixte' %}seuls les indicateurs marqués « Données réelles » décrivent la réalité, les autres sont fictifs.{% else %}les valeurs des indicateurs sont fictives. Les contours des communes sont réels.{% endif %}</p>{% endif %}
@@ -16,7 +16,7 @@
 <section class="export" aria-label="Télécharger la production">
   <div class="export-texte">
     <div class="export-titre">Télécharger votre production</div>
-    <div class="export-resume">{{ sections|length }} carte{{ 's' if sections|length > 1 }} · {{ sections|length * 3 }} indicateurs · {{ territoire.nom }} · {{ millesime }}</div>
+    <div class="export-resume">{{ sections|length }} carte{{ 's' if sections|length > 1 }} · {{ sections|length * 3 }} indicateurs · {{ territoire.nom }} · {{ millesimes }}</div>
   </div>
   <div class="export-actions">
     <label class="champ champ-clair">Format

@@ -8,11 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-  <link href="{{ url_for('static', path='css/otd.css') }}" rel="stylesheet">
+  <link href="{{ statique('css/otd.css') }}" rel="stylesheet">
   <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
-  <script src="{{ url_for('static', path='js/otd.js') }}" defer></script>
+  <script src="{{ statique('js/otd.js') }}" defer></script>
 </head>
 <body data-pdf-mode="{{ pdf_mode }}">
 <form id="filtres" hx-get="/fragments/contenu" hx-target="#contenu" hx-swap="innerHTML" hx-trigger="otd-refresh"

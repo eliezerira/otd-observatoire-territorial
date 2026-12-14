@@ -12,19 +12,30 @@
     <section class="bloc-carte" aria-label="Carte : {{ s.principal.libelle }}">
       <div>
         <div class="carte-titre">{{ s.principal.libelle }} ({{ s.principal.unite }})</div>
-        <div class="carte-sous">{{ territoire.nom }} · maille commune · {{ millesime }}</div>
+        <div class="carte-sous">{{ territoire.nom }} · maille commune · {{ s.millesime }}</div>
       </div>
       <div class="carte" data-code="{{ s.principal.code }}" data-territoire="{{ territoire.id }}"
            data-titre="{{ s.principal.libelle }} ({{ s.principal.unite }})"
            data-unite="{{ s.principal.unite }}" data-decimales="{{ s.principal.decimales }}"
-           data-sources="{{ s.axe.sources }}" data-reel="{{ 1 if s.indicateurs[0].reel else 0 }}" data-territoire-nom="{{ territoire.nom }}" data-millesime="{{ millesime }}"></div>
+           data-sources="{{ s.axe.sources }}" data-reel="{{ 1 if s.indicateurs[0].reel else 0 }}" data-territoire-nom="{{ territoire.nom }}" data-millesime="{{ s.millesime }}"></div>
       <div class="carte-pied">
         <div class="legende">
           <span class="legende-min">Faible</span>
           <span class="nuance n1"></span><span class="nuance n2"></span><span class="nuance n3"></span><span class="nuance n4"></span><span class="nuance n5"></span>
           <span class="legende-max">Élevé</span>
-          {% for groupe, libelle in s.points %}<span class="legende-point"></span><span>{{ libelle }}</span>{% endfor %}
         </div>
+        {% if s.flux %}
+        <ul class="legende-points legende-flux">
+          <li>Actifs échangés entre deux communes :</li>
+          {% for f in s.flux %}<li><span class="trait-flux" style="height: {{ f.largeur }}px"></span>{{ f.actifs|fmt(0) }}</li>{% endfor %}
+          <li>(flux de 200 actifs ou plus)</li>
+        </ul>
+        {% endif %}
+        {% if s.points %}
+        <ul class="legende-points">
+          {% for p in s.points %}<li><img src="{{ statique('icones/' ~ p.icone ~ '.svg') }}" alt="">{{ p.libelle }}</li>{% endfor %}
+        </ul>
+        {% endif %}
         <div class="sources">Sources : {{ s.axe.sources }}</div>
       </div>
     </section>
@@ -34,12 +45,12 @@
       <div class="kpi{% if loop.first %} kpi-principal{% endif %}">
         <div class="kpi-nom">{{ k.ind.libelle }}</div>
         <div class="kpi-valeur"><span>{{ k.valeur|fmt(k.ind.decimales) }}</span> <span class="kpi-unite">{{ k.ind.unite }}</span></div>
-        <div class="kpi-evol">{% if k.reel %}Millésime {{ millesime }}{% else %}Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}{% endif %} <span class="badge badge-{{ 'reel' if k.reel else 'fictif' }}">{{ 'Données réelles' if k.reel else 'Fictif' }}</span></div>
+        <div class="kpi-evol">{% if k.reel %}Millésime {{ k.millesime }}{% else %}Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}{% endif %} <span class="badge badge-{{ 'reel' if k.reel else 'fictif' }}">{{ 'Données réelles' if k.reel else 'Fictif' }}</span></div>
       </div>
       {% endfor %}
       <div class="kpi graphique-bloc">
         <div class="graphique-titre">{{ s.graphique.titre }}</div>
-        <div class="graphique-sous">{% if s.graphique.type == 'evolution' %}{{ s.principal.libelle }}, moyenne du territoire (fictif){% else %}{{ territoire.nom }}, {{ millesime }}{% endif %}</div>
+        <div class="graphique-sous">{% if s.graphique.type == 'evolution' %}{{ s.principal.libelle }}, moyenne du territoire (fictif){% else %}{{ territoire.nom }}, {{ s.millesime }}{% endif %}</div>
         <div class="graphique" data-type="{{ s.graphique.type }}" data-serie='{{ s.graphique.points|tojson }}' data-unite="{{ s.graphique.unite }}" data-decimales="{{ s.graphique.decimales }}"></div>
       </div>
     </aside>
