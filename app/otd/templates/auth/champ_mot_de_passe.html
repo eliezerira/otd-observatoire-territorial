@@ -1,0 +1,12 @@
+{# Choix d'un mot de passe, avec ses règles : inscription et réinitialisation #}
+<div class="auth-champ">
+  <label for="mdp">{{ libelle|default("Mot de passe") }}</label>
+  <span class="auth-mdp">
+    <input type="password" id="mdp" name="mot_de_passe" autocomplete="new-password" aria-describedby="mdp-regles" required data-regles>
+    <button type="button" class="auth-afficher" aria-controls="mdp">Afficher</button>
+  </span>
+</div>
+<ul class="auth-regles" id="mdp-regles">
+  <li data-regle="longueur">12 caractères minimum</li>
+  <li data-regle="complexite">au moins une majuscule, un chiffre et un caractère spécial</li>
+</ul>

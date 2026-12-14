@@ -1,0 +1,45 @@
+{% extends "auth/base.html" %}
+{% block titre %}Mon compte{% endblock %}
+{% block largeur %}auth-large{% endblock %}
+{% block contenu %}
+<div class="auth-tete">
+  <h1>Mes sélections</h1>
+  <p>Connecté avec {{ session.email }}</p>
+</div>
+
+{% if erreur %}<p class="auth-info">{{ erreur }}</p>
+{% elif not selections %}
+<p class="auth-info">Aucune sélection enregistrée. Sur le <a href="/">tableau de bord</a>, choisissez vos thèmes et vos cartes, puis cliquez sur « Enregistrer cette sélection ».</p>
+{% else %}
+<ul class="selections">
+  {% for s in selections %}
+  <li class="selection">
+    <div>
+      <a href="{{ s.url }}">{{ s.nom }}</a>
+      <span>{{ s.territoire }} · {{ s.nb_cartes }} cartes · {{ s.date }}</span>
+      <span>{{ s.themes[:4]|join(", ") }}{% if s.themes|length > 4 %} et {{ s.themes|length - 4 }} autre{{ "s" if s.themes|length > 5 }}{% endif %}</span>
+    </div>
+    <button type="button" class="auth-bouton-second" data-supprimer="{{ s.id }}" data-nom="{{ s.nom }}">Supprimer</button>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+<p class="auth-erreur" id="erreur-compte" role="alert" hidden></p>
+
+<div class="auth-actions">
+  <a href="/" class="auth-bouton auth-bouton-court">Retour au tableau de bord</a>
+  <button type="button" class="auth-bouton-second" data-deconnexion>Se déconnecter</button>
+</div>
+
+<details class="auth-danger">
+  <summary>Supprimer mon compte</summary>
+  <p>Votre adresse et toutes vos sélections seront effacées définitivement.</p>
+  <form class="auth-form" data-action="/compte/suppression" method="post" novalidate>
+    <label class="auth-champ">Votre mot de passe
+      <input type="password" name="mot_de_passe" autocomplete="current-password" required>
+    </label>
+    <p class="auth-erreur" role="alert" hidden></p>
+    <button type="submit" class="auth-bouton-second auth-bouton-danger">Supprimer définitivement mon compte</button>
+  </form>
+</details>
+{% endblock %}

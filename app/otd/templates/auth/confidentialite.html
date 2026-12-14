@@ -1,0 +1,22 @@
+{% extends "auth/base.html" %}
+{% block titre %}Confidentialité{% endblock %}
+{% block largeur %}auth-large{% endblock %}
+{% block contenu %}
+<div class="auth-tete">
+  <h1>Confidentialité</h1>
+  <p>L’observatoire se consulte et se télécharge sans compte. Un compte ne sert qu’à enregistrer des sélections.</p>
+</div>
+<div class="auth-texte">
+  <h2>Données enregistrées</h2>
+  <p>Uniquement si vous créez un compte : votre adresse e-mail, votre mot de passe sous forme chiffrée (personne ne peut le lire), les dates de création et de connexion, et les sélections que vous enregistrez (nom, territoire, thèmes, cartes). Le service de comptes peut aussi conserver des journaux techniques de sécurité, avec l’adresse IP.</p>
+  <h2>Utilisation</h2>
+  <p>Ces données servent à vous connecter et à retrouver vos sélections, rien d’autre. Elles ne sont ni vendues, ni utilisées pour de la publicité. Base légale : l’exécution du service que vous demandez en créant un compte.</p>
+  <h2>Cookies</h2>
+  <p>Deux cookies, déposés seulement à la connexion et indispensables pour rester connecté. Aucun cookie publicitaire ou de mesure d’audience.</p>
+  <h2>Prestataires</h2>
+  <p>Comptes et sélections : Supabase. Hébergement du site : Vercel. Pour s’afficher, les pages chargent aussi le fond de carte (OpenFreeMap), les polices (Google Fonts) et des bibliothèques (unpkg, jsDelivr) : ces services reçoivent l’adresse IP de votre navigateur.</p>
+  <h2>Durée et droits</h2>
+  <p>Vos données sont gardées tant que votre compte existe. Vous pouvez les consulter et tout effacer vous-même depuis <a href="/compte">Mon compte</a>. Responsable : l’auteur du projet, joignable via son <a href="https://github.com/eliezerira" rel="noopener">profil GitHub</a>. Vous pouvez aussi saisir la <a href="https://www.cnil.fr" rel="noopener">CNIL</a>.</p>
+</div>
+<a href="/" class="auth-sans-compte">Retour au tableau de bord</a>
+{% endblock %}

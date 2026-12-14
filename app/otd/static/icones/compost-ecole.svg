@@ -1,0 +1,7 @@
+<!-- Pictogramme : Lucide "graduation-cap" (licence ISC, https://lucide.dev) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <circle cx="20" cy="21.5" r="18" fill="#0F1E33" opacity=".22"/>
+  <circle cx="20" cy="19.5" r="18" fill="#FFFFFF"/>
+  <circle cx="20" cy="19.5" r="15.5" fill="#0B7A85"/>
+  <g transform="translate(10.4 9.9) scale(.8)" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></g>
+</svg>

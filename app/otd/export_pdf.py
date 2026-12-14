@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 PIED_DE_PAGE = """
 <div style="width:100%; font-family: Arial, sans-serif; font-size:8px; color:#4A5A70; padding:0 12mm;
             display:flex; justify-content:space-between;">
-  <span>Observatoire territorial dynamique · version de démonstration</span>
+  <span>Observatoire territorial dynamique</span>
   <span>Page <span class="pageNumber"></span> / <span class="totalPages"></span></span>
 </div>"""
 
@@ -34,7 +34,7 @@ def generer(url: str, sortie: str) -> None:
         try:
             page = navigateur.new_page(viewport={"width": 1240, "height": 1754})
             page.goto(url, wait_until="networkidle", timeout=60_000)
-            page.wait_for_function("window.otdPret === true", timeout=60_000)
+            page.wait_for_function("window.otdPret === true", timeout=270_000)
             page.pdf(
                 path=sortie, format="A4", print_background=True,
                 margin={"top": "12mm", "bottom": "16mm", "left": "12mm", "right": "12mm"},

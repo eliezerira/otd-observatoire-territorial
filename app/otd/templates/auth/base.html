@@ -24,7 +24,7 @@
     <div class="auth-accroche">
       <div class="auth-surtitre">Votre espace</div>
       <h2>Les données de votre territoire, thème par thème.</h2>
-      <p>Avec un compte, téléchargez vos cartes et indicateurs, retrouvez vos sélections de thèmes et accédez aux territoires de votre collectivité.</p>
+      <p>Avec un compte, enregistrez vos sélections de thèmes et de cartes et retrouvez-les à chaque visite. Sans compte, tout reste consultable et téléchargeable.</p>
     </div>
     <div class="auth-mosaique" aria-hidden="true">
       {% for c in mosaique %}<span style="background: {{ c }}"></span>{% endfor %}
@@ -32,9 +32,10 @@
   </aside>
 
   <main class="auth-principal">
-    <div class="auth-colonne">
+    <div class="auth-colonne {% block largeur %}{% endblock %}">
+      {% if not comptes_actifs %}<p class="auth-info">Les comptes ne sont pas encore ouverts sur ce site. Toutes les cartes et tous les téléchargements sont accessibles sans compte.</p>{% endif %}
       {% block contenu %}{% endblock %}
-      <p class="auth-demo">Version de démonstration : aucun compte n’est créé et aucune donnée saisie n’est envoyée.</p>
+      <p class="auth-demo"><a href="/confidentialite">Confidentialité et données personnelles</a></p>
     </div>
   </main>
 </body>

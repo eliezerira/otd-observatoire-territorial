@@ -7,7 +7,6 @@ Lancement : uvicorn otd.main:app --reload (depuis le dossier app/)
 import csv
 import hashlib
 import io
-import math
 import os
 import subprocess
 import sys
@@ -21,11 +20,12 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import donnees
+from . import cartographie, comptes, donnees
 from .referentiel import (
-    AXE_PAR_ID, AXES, AXES_DEFAUT, INDICATEUR_PAR_CODE, MILLESIME_COURANT,
-    PILIERS, TERRITOIRE_DEFAUT, TERRITOIRE_PAR_ID, TERRITOIRES,
+    AXE_PAR_ID, AXES, INDICATEUR_PAR_CODE, MILLESIME_COURANT, PILIERS, TERRITOIRE_DEFAUT, TERRITOIRE_PAR_ID, TERRITOIRES,
 )
+from .routes_comptes import creer_routeur
+from .selection import lire_cartes, lire_filtres, url_page
 
 ICI = Path(__file__).parent
 
@@ -39,8 +39,10 @@ app.mount("/static", StaticFiles(directory=ICI / "static"), name="static")
 templates = Jinja2Templates(directory=ICI / "templates")
 
 
-def fmt(v: float, decimales: int = 1) -> str:
+def fmt(v: float | None, decimales: int = 1) -> str:
     """Nombre au format français : espace fine pour les milliers, virgule décimale."""
+    if v is None:
+        return "n.d."
     return f"{v:,.{decimales}f}".replace(",", " ").replace(".", ",")
 
 
@@ -66,42 +68,55 @@ def statique(chemin: str) -> str:
 templates.env.globals["statique"] = statique
 
 
-def lire_filtres(territoire: str | None, axe: list[str] | None) -> tuple[str, list[int]]:
-    """Territoire et axes demandés. Sans paramètre axe : sélection par défaut.
-    Avec axe= vide : aucune sélection (l'utilisateur a tout effacé)."""
-    terr = territoire if territoire in TERRITOIRE_PAR_ID else TERRITOIRE_DEFAUT
-    if axe is None:
-        ids = set(AXES_DEFAUT)
+AXE_PAR_INDICATEUR = {i.code: a for a in AXES for i in a.indicateurs}
+
+
+def fiche_carte(code: str, terr: str) -> dict:
+    """Tout ce qu'affiche l'encadré d'une carte (les valeurs arrivent ensuite par /api/carte)."""
+    return {
+        "ind": INDICATEUR_PAR_CODE[code],
+        "axe": AXE_PAR_INDICATEUR[code],
+        "date": donnees.date_valeur(code, terr),
+        "reel": donnees.est_reel(code),
+        "points": donnees.legende_points(code, terr),
+        "flux": donnees.legende_flux(code),
+    }
+
+
+def fiche(ind, terr: str) -> dict:
+    """Tout ce qu'affiche la vignette d'un indicateur."""
+    v = donnees.agregat(ind.code, terr)
+    if donnees.est_reel(ind.code):
+        depuis, avant = donnees.comparaison(ind.code, terr) or (None, None)
     else:
-        ids = {int(a) for a in axe if a.isdigit() and int(a) in AXE_PAR_ID}
-    return terr, [a.id for a in AXES if a.id in ids]  # ordre du menu
+        depuis = MILLESIME_COURANT - 5
+        avant = donnees.agregat(ind.code, terr, depuis)
+    return {
+        "ind": ind,
+        "valeur": v,
+        "reel": donnees.est_reel(ind.code),
+        "date": donnees.date_valeur(ind.code, terr),
+        "maj": donnees.mise_a_jour(ind.code, terr),
+        "calcul": donnees.calcul_territoire(ind.code, terr),
+        "depuis": depuis,
+        "evolution": None if avant is None or v is None else evolution(ind.unite, avant, v, ind.decimales),
+    }
 
 
-def contexte(request: Request, terr: str, axes: list[int]) -> dict:
+def contexte(request: Request, terr: str, axes: list[int], cartes: dict[int, list[str]]) -> dict:
     sections = []
-    debut_evol = MILLESIME_COURANT - 5
     for num, axe_id in enumerate(axes, start=1):
         axe = AXE_PAR_ID[axe_id]
-        principal = axe.indicateurs[0]
+        principal = INDICATEUR_PAR_CODE[cartes[axe_id][0]]
         sections.append({
             "num": num,
             "axe": axe,
             "principal": principal,
-            "indicateurs": [{
-                "ind": ind,
-                "valeur": donnees.agregat(ind.code, terr),
-                "reel": donnees.est_reel(ind.code),
-                "millesime": donnees.millesime(ind.code),
-                # pas d'évolution pour les données réelles : un seul millésime
-                "evolution": None if donnees.est_reel(ind.code) else evolution(
-                    ind.unite, donnees.agregat(ind.code, terr, debut_evol),
-                    donnees.agregat(ind.code, terr), ind.decimales),
-            } for ind in axe.indicateurs],
+            "cartes": [fiche_carte(c, terr) for c in cartes[axe_id]],
+            "indicateurs": [fiche(ind, terr) for ind in axe.indicateurs],
             "nature": donnees.nature_axes([axe_id]),
             "graphique": donnees.graphique(principal.code, terr),
-            "points": donnees.legende_points(principal.code),
-            "flux": donnees.legende_flux(principal.code),
-            "millesime": donnees.millesime(principal.code),
+            "date": donnees.date_valeur(principal.code, terr),
         })
     return {
         "request": request,
@@ -111,88 +126,74 @@ def contexte(request: Request, terr: str, axes: list[int]) -> dict:
         "piliers": [(p, [a for a in AXES if a.pilier == p]) for p in PILIERS],
         "selection": axes,
         "sections": sections,
+        "nb_cartes": sum(len(s["cartes"]) for s in sections),
+        "nb_indicateurs": sum(len(s["indicateurs"]) for s in sections),
         "nature": donnees.nature_axes(axes),
         "millesime": MILLESIME_COURANT,
-        "millesimes": donnees.millesimes_axes(axes),
-        "debut_evol": debut_evol,
+        "millesimes": donnees.millesimes_axes(axes, terr),
         "pdf_mode": PDF_MODE,
     }
 
 
-def url_page(terr: str, axes: list[int]) -> str:
-    params = [("territoire", terr)] + ([("axe", a) for a in axes] or [("axe", "")])
-    return "/?" + urlencode(params)
-
-
 @app.get("/", response_class=HTMLResponse)
-def tableau_de_bord(request: Request, territoire: str | None = None, axe: list[str] | None = Query(None)):
+def tableau_de_bord(request: Request, territoire: str | None = None, axe: list[str] | None = Query(None),
+                    carte: list[str] | None = Query(None)):
     terr, axes = lire_filtres(territoire, axe)
-    return templates.TemplateResponse(request, "dashboard.html", contexte(request, terr, axes))
+    session = comptes.lire_session(request)
+    ctx = contexte(request, terr, axes, lire_cartes(carte)) | {"session": session}
+    return comptes.entretenir(request, templates.TemplateResponse(request, "dashboard.html", ctx), session)
 
 
 @app.get("/fragments/contenu", response_class=HTMLResponse)
-def fragment_contenu(request: Request, territoire: str | None = None, axe: list[str] | None = Query(None)):
+def fragment_contenu(request: Request, territoire: str | None = None, axe: list[str] | None = Query(None),
+                     carte: list[str] | None = Query(None)):
     """Appelé par HTMX à chaque changement de territoire ou de thème."""
     terr, axes = lire_filtres(territoire, axe if axe is not None else [""])
-    ctx = contexte(request, terr, axes) | {"fragment": True}
+    cartes = lire_cartes(carte)
+    ctx = contexte(request, terr, axes, cartes) | {"fragment": True}
     reponse = templates.TemplateResponse(request, "partials/contenu.html", ctx)
-    reponse.headers["HX-Replace-Url"] = url_page(terr, axes)
+    reponse.headers["HX-Replace-Url"] = url_page(terr, axes, cartes)
     return reponse
+
+
+@app.get("/fragments/carte/{code}", response_class=HTMLResponse)
+def fragment_carte(request: Request, code: str, territoire: str = TERRITOIRE_DEFAUT):
+    """Encadré d'une carte que le visiteur ajoute à un thème."""
+    if code not in INDICATEUR_PAR_CODE or territoire not in TERRITOIRE_PAR_ID:
+        raise HTTPException(404, "Indicateur ou territoire inconnu")
+    return templates.TemplateResponse(request, "partials/carte.html",
+                                      {"c": fiche_carte(code, territoire), "territoire": TERRITOIRE_PAR_ID[territoire]})
 
 
 @app.get("/rapport", response_class=HTMLResponse)
 def rapport(request: Request, territoire: str | None = None, axe: list[str] | None = Query(None),
-            imprimer: bool = False):
+            carte: list[str] | None = Query(None), imprimer: bool = False):
     """Version imprimable de la sélection : convertie en PDF par otd.export_pdf (mode serveur)
     ou imprimée par le navigateur du visiteur (mode navigateur, ?imprimer=1)."""
     terr, axes = lire_filtres(territoire, axe)
-    ctx = contexte(request, terr, axes) | {"date_generation": date.today().strftime("%d/%m/%Y"),
+    ctx = contexte(request, terr, axes, lire_cartes(carte)) | {"date_generation": date.today().strftime("%d/%m/%Y"),
                                            "imprimer": imprimer}
     return templates.TemplateResponse(request, "rapport.html", ctx)
 
 
-# Pages d'authentification : visuelles seulement pour l'instant (pas de comptes).
-def _mosaique() -> list[str]:
-    """Mosaïque décorative du panneau bleu, identique à la maquette."""
-    pal = ["#0B3D91", "#2F62B5", "#6F96D4", "#B3C8EA", "#D4A72C"]
-    cases = []
-    for i in range(56):
-        x, y = i % 14, i // 14
-        v = 0.5 + 0.5 * math.sin(x * 0.9 + y * 1.3)
-        cases.append(pal[4] if i in (23, 38) else pal[min(3, int(v * 4))])
-    return cases
-
-
-PAGES_AUTH = {
-    "/connexion": "auth/connexion.html",
-    "/inscription": "auth/inscription.html",
-    "/mot-de-passe-oublie": "auth/mot_de_passe.html",
-}
-
-
-def _page_auth(gabarit: str):
-    def vue(request: Request):
-        return templates.TemplateResponse(request, gabarit, {"mosaique": _mosaique()})
-    return vue
-
-
-for _chemin, _gabarit in PAGES_AUTH.items():
-    app.add_api_route(_chemin, _page_auth(_gabarit), methods=["GET"], response_class=HTMLResponse)
+app.include_router(creer_routeur(templates))
 
 
 @app.get("/api/export.pdf")
-def api_export_pdf(request: Request, territoire: str | None = None, axe: list[str] | None = Query(None)):
+def api_export_pdf(request: Request, territoire: str | None = None, axe: list[str] | None = Query(None),
+                   carte: list[str] | None = Query(None)):
     if PDF_MODE != "serveur":
         raise HTTPException(404, "Génération serveur désactivée : utiliser /rapport?imprimer=1")
     terr, axes = lire_filtres(territoire, axe)
     if not axes:
         raise HTTPException(400, "Aucun thème sélectionné")
-    params = [("territoire", terr)] + [("axe", a) for a in axes]
+    params = [("territoire", terr)] + [("axe", a) for a in axes] + [
+        ("carte", c) for a, codes in lire_cartes(carte).items() if a in axes for c in codes]
     url = str(request.base_url).rstrip("/") + "/rapport?" + urlencode(params)
     with tempfile.TemporaryDirectory() as dossier:
         sortie = Path(dossier) / "otd.pdf"
         resultat = subprocess.run([sys.executable, "-m", "otd.export_pdf", url, str(sortie)],
-                                  cwd=ICI.parent, capture_output=True, text=True, timeout=120)
+                                  cwd=ICI.parent, capture_output=True, text=True, timeout=300)
         if resultat.returncode != 0 or not sortie.exists():
             raise HTTPException(500, "La génération du PDF a échoué : " + resultat.stderr[-500:])
         contenu = sortie.read_bytes()
@@ -201,11 +202,25 @@ def api_export_pdf(request: Request, territoire: str | None = None, axe: list[st
                     headers={"Content-Disposition": f'attachment; filename="{nom}"'})
 
 
+@app.get("/api/contours/{territoire}")
+def api_contours(territoire: str):
+    """Communes et limite de la métropole, communes à toutes les cartes."""
+    if territoire not in TERRITOIRE_PAR_ID:
+        raise HTTPException(404, "Territoire inconnu")
+    return JSONResponse(cartographie.contours(territoire), headers={"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/api/carte/{code}")
 def api_carte(code: str, territoire: str = TERRITOIRE_DEFAUT):
     if code not in INDICATEUR_PAR_CODE or territoire not in TERRITOIRE_PAR_ID:
         raise HTTPException(404, "Indicateur ou territoire inconnu")
-    return JSONResponse(donnees.carte(code, territoire))
+    ind = INDICATEUR_PAR_CODE[code]
+    return JSONResponse(donnees.carte(code, territoire) | {
+        "indicateur": {"code": code, "titre": f"{ind.libelle} ({ind.unite})", "unite": ind.unite,
+                       "decimales": ind.decimales, "reel": donnees.est_reel(code),
+                       "date": donnees.date_valeur(code, territoire)},
+        "graphique": donnees.graphique(code, territoire),
+    })
 
 
 @app.get("/api/export.csv")
@@ -222,7 +237,7 @@ def api_export_csv(territoire: str | None = None, axe: list[str] | None = Query(
             nature = "donnee_reelle" if donnees.est_reel(ind.code) else "donnee_fictive_demo"
             for f in donnees.communes(terr):
                 p = f["properties"]
-                for annee in donnees.annees(ind.code):
+                for annee in donnees.annees(ind.code, terr):
                     v = donnees.valeur(ind.code, p["code"], annee)
                     if v is None:  # sans objet pour cette commune
                         continue

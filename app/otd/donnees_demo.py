@@ -16,7 +16,6 @@ from pathlib import Path
 from .referentiel import INDICATEUR_PAR_CODE, MILLESIME_COURANT, MILLESIMES, TERRITOIRE_PAR_ID
 
 DOSSIER_DATA = Path(__file__).parent / "static" / "data"
-PALETTE = ["#E4ECF8", "#B3C8EA", "#6F96D4", "#2F62B5", "#0B3D91"]
 
 
 @lru_cache
@@ -39,7 +38,8 @@ def valeur(code: str, insee: str, annee: int) -> float:
     base, tendance = r.uniform(0.25, 0.75), r.uniform(-0.025, 0.025)
     bruit = _rng(code, insee, annee).uniform(-0.02, 0.02)
     f = min(1.0, max(0.0, base + tendance * (annee - MILLESIME_COURANT) + bruit))
-    return round(ind.mini + (ind.maxi - ind.mini) * f, ind.decimales)
+    mini, maxi = ind.plage
+    return round(mini + (maxi - mini) * f, ind.decimales)
 
 
 def valeurs_communes(code: str, territoire_id: str, annee: int = MILLESIME_COURANT) -> dict[str, float]:
@@ -56,13 +56,3 @@ def agregat(code: str, territoire_id: str, annee: int = MILLESIME_COURANT) -> fl
 
 def serie(code: str, territoire_id: str) -> list[dict]:
     return [{"annee": a, "valeur": agregat(code, territoire_id, a)} for a in MILLESIMES]
-
-
-def seuils(valeurs: list[float], nb_classes: int = 5) -> list[float]:
-    """Bornes intérieures par quantiles (nb_classes - 1 valeurs)."""
-    v = sorted(valeurs)
-    return [v[min(len(v) - 1, round(len(v) * k / nb_classes))] for k in range(1, nb_classes)]
-
-
-def classe(x: float, bornes: list[float]) -> int:
-    return sum(x >= b for b in bornes)

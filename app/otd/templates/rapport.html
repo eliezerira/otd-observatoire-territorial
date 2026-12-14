@@ -1,3 +1,4 @@
+{% import "partials/macros.html" as m %}
 <!doctype html>
 <html lang="fr">
 <head>
@@ -20,6 +21,7 @@
 </style>
 {% endif %}
 </head>
+{% set rapport = true %}
 <body data-mode="rapport"{% if imprimer %} data-imprimer="1"{% endif %}>
 {% if imprimer %}<div class="consigne-impression">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».<button type="button" onclick="window.print()">Imprimer / enregistrer</button></div>{% endif %}
 
@@ -36,7 +38,7 @@
   <div class="garde-centre">
     <div class="surtitre">Dossier territorial · millésime{{ "s" if " et " in millesimes }} {{ millesimes }}</div>
     <h1>{{ territoire.nom }}</h1>
-    <p class="garde-sous">{{ sections|length }} thème{{ 's' if sections|length > 1 }} d’étude · {{ sections|length * 3 }} indicateurs · maille commune</p>
+    <p class="garde-sous">{{ sections|length }} thème{{ 's' if sections|length > 1 }} d’étude · {{ nb_cartes }} cartes · {{ nb_indicateurs }} indicateurs · maille commune</p>
   </div>
 
   <div class="sommaire">
@@ -55,55 +57,34 @@
 </section>
 
 {% for s in sections %}
+{% set codes = s.cartes|map(attribute="ind.code")|list %}
 <article class="r-theme">
   <div class="surtitre">Thème {{ s.num }} · {{ s.axe.pilier }}</div>
   <h2>{{ s.axe.nom }}</h2>
   <p class="question">{{ s.axe.question }}</p>
-
-  <section class="bloc-carte">
-    <div class="carte-titre">{{ s.principal.libelle }} ({{ s.principal.unite }})</div>
-    <div class="carte-sous">{{ territoire.nom }} · maille commune · {{ s.millesime }}</div>
-    <div class="carte" data-code="{{ s.principal.code }}" data-territoire="{{ territoire.id }}"
-         data-titre="{{ s.principal.libelle }} ({{ s.principal.unite }})"
-         data-unite="{{ s.principal.unite }}" data-decimales="{{ s.principal.decimales }}"></div>
-    <div class="carte-pied">
-      <div class="legende">
-        <span class="legende-min">Faible</span>
-        <span class="nuance n1"></span><span class="nuance n2"></span><span class="nuance n3"></span><span class="nuance n4"></span><span class="nuance n5"></span>
-        <span class="legende-max">Élevé</span>
-      </div>
-      {% if s.flux %}
-      <ul class="legende-points legende-flux">
-        <li>Actifs échangés entre deux communes :</li>
-        {% for f in s.flux %}<li><span class="trait-flux" style="height: {{ f.largeur }}px"></span>{{ f.actifs|fmt(0) }}</li>{% endfor %}
-        <li>(flux de 200 actifs ou plus)</li>
-      </ul>
-      {% endif %}
-      {% if s.points %}
-      <ul class="legende-points">
-        {% for p in s.points %}<li><img src="{{ statique('icones/' ~ p.icone ~ '.svg') }}" alt="">{{ p.libelle }}</li>{% endfor %}
-      </ul>
-      {% endif %}
-      <div class="attribution">5 classes par quantiles · © OpenFreeMap, © OpenStreetMap</div>
-    </div>
-  </section>
-
+  <div class="r-planche">
+    {% for c in s.cartes %}{% include "partials/carte.html" %}{% endfor %}
+  </div>
+</article>
+<article class="r-theme r-chiffres{% if s.indicateurs|length > 9 %} r-dense{% endif %}">
+  <div class="surtitre">Thème {{ s.num }} · {{ s.axe.nom }}</div>
+  <h3>Les chiffres du territoire</h3>
   <div class="r-indicateurs">
     {% for k in s.indicateurs %}
-    <div class="kpi{% if loop.first %} kpi-principal{% endif %}">
+    <div class="kpi{% if k.ind.code in codes %} kpi-principal{% endif %}">
       <div class="kpi-nom">{{ k.ind.libelle }}</div>
-      <div class="kpi-valeur"><span>{{ k.valeur|fmt(k.ind.decimales) }}</span> <span class="kpi-unite">{{ k.ind.unite }}</span></div>
-      <div class="kpi-evol">{% if k.reel %}Millésime {{ k.millesime }}{% else %}Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}{% endif %} <span class="badge badge-{{ 'reel' if k.reel else 'fictif' }}">{{ 'Données réelles' if k.reel else 'Fictif' }}</span></div>
-      <div class="kpi-code">{{ k.ind.code }}</div>
+      <div class="kpi-valeur"><span>{{ k.valeur|fmt(k.ind.decimales) }}</span>{% if k.valeur is not none %} <span class="kpi-unite">{{ k.ind.unite }}</span>{% endif %}</div>
+      <div class="kpi-evol">{{ m.precision(k) }}{% if not k.reel %} <span class="badge badge-fictif">Fictif</span>{% endif %}</div>
     </div>
     {% endfor %}
   </div>
 
   <div class="r-graphique">
-    <div class="graphique-titre">{{ s.graphique.titre }}{% if s.graphique.type == 'evolution' %} · {{ s.principal.libelle }}, moyenne du territoire pondérée par la population{% endif %}</div>
+    <div class="graphique-titre">{{ s.graphique.titre }}{% if s.graphique.type != 'repartition' %} · {{ s.principal.libelle }}{% endif %}</div>
     <div class="graphique" data-type="{{ s.graphique.type }}" data-serie='{{ s.graphique.points|tojson }}' data-unite="{{ s.graphique.unite }}" data-decimales="{{ s.graphique.decimales }}"></div>
   </div>
 
+  {% if s.axe.note %}<p class="note-lecture">{{ s.axe.note }}</p>{% endif %}
   <p class="sources">Sources : {{ s.axe.sources }}. {% if s.nature == 'reel' %}Données réelles.{% elif s.nature == 'mixte' %}Données réelles, sauf indicateurs marqués « Fictif ».{% else %}Valeurs fictives (démonstration).{% endif %}</p>
 </article>
 {% endfor %}

@@ -10,7 +10,7 @@
     <h1>Mot de passe oublié</h1>
     <p>Indiquez l’adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
   </div>
-  <form class="auth-form" data-auth="mot-de-passe" novalidate>
+  <form class="auth-form" data-action="/compte/oubli" method="post" novalidate>
     <label class="auth-champ">Adresse e-mail
       <input type="email" name="email" autocomplete="email" placeholder="prenom.nom@exemple.fr" required>
     </label>
@@ -21,7 +21,7 @@
 
 <div class="auth-etape auth-carte" data-etape="envoye" hidden>
   <h1>Lien envoyé</h1>
-  <p>Si un compte existe avec cette adresse, vous allez recevoir un lien de réinitialisation valable 1 heure.</p>
+  <p>Si un compte existe avec cette adresse, vous allez recevoir un lien de réinitialisation. Pensez à regarder dans les courriers indésirables.</p>
   <a href="/connexion" class="auth-bouton auth-bouton-court">Retour à la connexion</a>
 </div>
 {% endblock %}

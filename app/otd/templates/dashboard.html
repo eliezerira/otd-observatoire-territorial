@@ -14,7 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
   <script src="{{ statique('js/otd.js') }}" defer></script>
 </head>
-<body data-pdf-mode="{{ pdf_mode }}">
+<body data-pdf-mode="{{ pdf_mode }}" data-connecte="{{ 1 if session else 0 }}">
 <form id="filtres" hx-get="/fragments/contenu" hx-target="#contenu" hx-swap="innerHTML" hx-trigger="otd-refresh"
       hx-indicator="#contenu" onsubmit="return false">
   <header class="entete">
@@ -27,7 +27,7 @@
         </div>
         <div>
           <div class="marque-nom">Observatoire <span>territorial dynamique</span></div>
-          <div class="marque-sous">Données nationales · mises à jour automatiques</div>
+          <div class="marque-sous">Données nationales ouvertes</div>
         </div>
       </div>
       <label class="champ">Territoire
@@ -42,8 +42,12 @@
       </label>
       {% include "partials/communes.html" %}
       <div class="compte">
-        <a href="/connexion" class="bouton bouton-contour">Se connecter</a>
-        <a href="/inscription" class="bouton bouton-or">S’inscrire</a>
+        {% if session %}
+        <a href="/compte" class="bouton bouton-or" title="{{ session.email }}">Mon compte</a>
+        {% else %}
+        <a href="/connexion" class="bouton bouton-contour" data-suite>Se connecter</a>
+        <a href="/inscription" class="bouton bouton-or" data-suite>S’inscrire</a>
+        {% endif %}
       </div>
     </div>
   </header>
@@ -66,7 +70,7 @@
           <span class="case" aria-hidden="true">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>
           </span>
-          <span>{{ a.nom }}</span>
+          <span class="axe-nom">{{ a.nom }}</span><span class="axe-nb" title="{{ a.indicateurs|length }} indicateurs">{{ a.indicateurs|length }}</span>
         </label>
         {% endfor %}
       </fieldset>
@@ -78,5 +82,20 @@
     </main>
   </div>
 </form>
+
+<dialog id="dialogue-selection" class="dialogue" aria-labelledby="dialogue-titre">
+  <form method="dialog">
+    <h2 id="dialogue-titre">Enregistrer cette sélection</h2>
+    <p>Le territoire, les thèmes et les cartes affichés seront retrouvés dans « Mon compte ».</p>
+    <label>Nom de la sélection
+      <input type="text" id="nom-selection" maxlength="80" required autocomplete="off" placeholder="ex. Logement à Nantes">
+    </label>
+    <p class="dialogue-erreur" role="alert" hidden></p>
+    <div class="dialogue-actions">
+      <button type="button" class="bouton bouton-contour" data-fermer>Annuler</button>
+      <button type="submit" class="bouton bouton-or">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
 </body>
 </html>

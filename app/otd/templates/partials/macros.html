@@ -1,0 +1,21 @@
+{# Ligne d'information d'une vignette : date, évolution, mode de calcul. Partagée par le tableau de bord et le PDF. #}
+{% macro precision(k) -%}
+{% if k.maj %}Source à jour au {{ k.maj.date }}{{ ' (copie de secours)' if k.maj.secours }}{% else %}{{ k.date }}{% endif %}
+{%- if k.evolution %} · {{ k.evolution }} depuis {{ k.depuis }}{% endif %}
+{%- if k.calcul %} · {{ k.calcul }}{% endif %}
+{%- endmacro %}
+
+{% macro legendes(c, statique) -%}
+{% if c.flux %}
+<ul class="legende-points legende-flux">
+  <li>Actifs échangés entre deux communes :</li>
+  {% for f in c.flux %}<li><span class="trait-flux" style="height: {{ f.largeur }}px"></span>{{ f.actifs|fmt(0) }}</li>{% endfor %}
+  <li>(flux de 200 actifs ou plus)</li>
+</ul>
+{% endif %}
+{% if c.points %}
+<ul class="legende-points">
+  {% for p in c.points %}<li><img src="{{ statique('icones/' ~ p.icone ~ '.svg') }}" alt="">{{ p.libelle }}</li>{% endfor %}
+</ul>
+{% endif %}
+{%- endmacro %}

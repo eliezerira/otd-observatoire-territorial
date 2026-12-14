@@ -3,10 +3,11 @@
 {% block contenu %}
 <div class="auth-tete">
   <h1>Se connecter</h1>
-  <p>Pas encore de compte ? <a href="/inscription">Créer un compte</a></p>
+  <p>Pas encore de compte ? <a href="/inscription?suite={{ suite|urlencode }}">Créer un compte</a></p>
 </div>
 
-<form class="auth-form" data-auth="connexion" novalidate>
+<form class="auth-form" data-action="/compte/connexion" method="post" novalidate>
+  <input type="hidden" name="suite" value="{{ suite }}">
   <label class="auth-champ">Adresse e-mail
     <input type="email" name="email" autocomplete="email" placeholder="prenom.nom@exemple.fr" required>
   </label>

@@ -1,0 +1,25 @@
+{# Encadré d'une carte : titre, carte, légende. Partagé par le tableau de bord, l'ajout d'une carte et le PDF. #}
+{% import "partials/macros.html" as m %}
+<section class="bloc-carte" data-carte="{{ c.ind.code }}" aria-label="Carte : {{ c.ind.libelle }}">
+  {% if not rapport %}<input type="hidden" name="carte" value="{{ c.ind.code }}">{% endif %}
+  <div class="carte-tete">
+    <div>
+      <div class="carte-titre">{{ c.ind.libelle }}</div>
+      <div class="carte-sous">{{ territoire.nom }} · maille commune · {{ c.date }}</div>
+    </div>
+    {% if not rapport %}<button type="button" class="carte-fermer" data-retirer-carte aria-label="Retirer la carte {{ c.ind.libelle }}" title="Retirer cette carte">×</button>{% endif %}
+  </div>
+  <div class="carte-cadre">
+    <div class="carte" data-code="{{ c.ind.code }}" data-territoire="{{ territoire.id }}" data-territoire-nom="{{ territoire.nom }}"
+         data-titre="{{ c.ind.libelle }}" data-unite="{{ c.ind.unite }}" data-decimales="{{ c.ind.decimales }}"
+         data-sources="{{ c.axe.sources }}" data-reel="{{ 1 if c.reel else 0 }}" data-millesime="{{ c.date }}"></div>
+    <div class="carte-nord" aria-hidden="true"><svg viewBox="0 0 12 18"><path d="M6 0 11 17 6 13 1 17Z"/></svg>N</div>
+    <div class="carte-echelle" aria-hidden="true"><span></span></div>
+  </div>
+  <div class="carte-pied">
+    <div class="legende-unite">{{ c.ind.unite_legende }}</div>
+    <div class="legende"></div>
+    {{ m.legendes(c, statique) }}
+    <div class="legende-methode"></div>
+  </div>
+</section>

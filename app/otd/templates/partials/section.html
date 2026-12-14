@@ -1,3 +1,5 @@
+{% import "partials/macros.html" as m %}
+{% set codes = s.cartes|map(attribute="ind.code")|list %}
 <article class="theme" data-axe="{{ s.axe.id }}">
   <div class="theme-tete">
     <div class="theme-titres">
@@ -9,50 +11,32 @@
   </div>
 
   <div class="theme-corps">
-    <section class="bloc-carte" aria-label="Carte : {{ s.principal.libelle }}">
-      <div>
-        <div class="carte-titre">{{ s.principal.libelle }} ({{ s.principal.unite }})</div>
-        <div class="carte-sous">{{ territoire.nom }} · maille commune · {{ s.millesime }}</div>
-      </div>
-      <div class="carte" data-code="{{ s.principal.code }}" data-territoire="{{ territoire.id }}"
-           data-titre="{{ s.principal.libelle }} ({{ s.principal.unite }})"
-           data-unite="{{ s.principal.unite }}" data-decimales="{{ s.principal.decimales }}"
-           data-sources="{{ s.axe.sources }}" data-reel="{{ 1 if s.indicateurs[0].reel else 0 }}" data-territoire-nom="{{ territoire.nom }}" data-millesime="{{ s.millesime }}"></div>
-      <div class="carte-pied">
-        <div class="legende">
-          <span class="legende-min">Faible</span>
-          <span class="nuance n1"></span><span class="nuance n2"></span><span class="nuance n3"></span><span class="nuance n4"></span><span class="nuance n5"></span>
-          <span class="legende-max">Élevé</span>
-        </div>
-        {% if s.flux %}
-        <ul class="legende-points legende-flux">
-          <li>Actifs échangés entre deux communes :</li>
-          {% for f in s.flux %}<li><span class="trait-flux" style="height: {{ f.largeur }}px"></span>{{ f.actifs|fmt(0) }}</li>{% endfor %}
-          <li>(flux de 200 actifs ou plus)</li>
-        </ul>
-        {% endif %}
-        {% if s.points %}
-        <ul class="legende-points">
-          {% for p in s.points %}<li><img src="{{ statique('icones/' ~ p.icone ~ '.svg') }}" alt="">{{ p.libelle }}</li>{% endfor %}
-        </ul>
-        {% endif %}
-        <div class="sources">Sources : {{ s.axe.sources }}</div>
-      </div>
-    </section>
+    {% with c = s.cartes[0] %}{% include "partials/carte.html" %}{% endwith %}
 
-    <aside class="bloc-indicateurs">
-      {% for k in s.indicateurs %}
-      <div class="kpi{% if loop.first %} kpi-principal{% endif %}">
-        <div class="kpi-nom">{{ k.ind.libelle }}</div>
-        <div class="kpi-valeur"><span>{{ k.valeur|fmt(k.ind.decimales) }}</span> <span class="kpi-unite">{{ k.ind.unite }}</span></div>
-        <div class="kpi-evol">{% if k.reel %}Millésime {{ k.millesime }}{% else %}Évolution {{ debut_evol }}–{{ millesime }} : {{ k.evolution }}{% endif %} <span class="badge badge-{{ 'reel' if k.reel else 'fictif' }}">{{ 'Données réelles' if k.reel else 'Fictif' }}</span></div>
+    <aside class="bloc-indicateurs" aria-label="Indicateurs du thème">
+      <div class="indicateurs-tete"><strong>{{ s.indicateurs|length }} indicateurs</strong> · cliquez pour ajouter une carte</div>
+      <div class="indicateurs-liste">
+        {% for k in s.indicateurs %}
+        <button type="button" class="kpi" data-indicateur="{{ k.ind.code }}" aria-pressed="{{ 'true' if k.ind.code in codes else 'false' }}">
+          <span class="kpi-nom">{{ k.ind.libelle }}</span>
+          <span class="kpi-valeur"><span>{{ k.valeur|fmt(k.ind.decimales) }}</span>{% if k.valeur is not none %} <span class="kpi-unite">{{ k.ind.unite }}</span>{% endif %}</span>
+          <span class="kpi-evol">{{ m.precision(k) }} <span class="badge badge-{{ 'reel' if k.reel else 'fictif' }}">{{ 'Données réelles' if k.reel else 'Fictif' }}</span></span>
+        </button>
+        {% endfor %}
       </div>
-      {% endfor %}
-      <div class="kpi graphique-bloc">
+      <div class="graphique-bloc">
         <div class="graphique-titre">{{ s.graphique.titre }}</div>
-        <div class="graphique-sous">{% if s.graphique.type == 'evolution' %}{{ s.principal.libelle }}, moyenne du territoire (fictif){% else %}{{ territoire.nom }}, {{ s.millesime }}{% endif %}</div>
+        <div class="graphique-sous"><span class="graphique-indicateur">{{ s.principal.libelle }} ({{ s.principal.unite }})</span>, <span class="graphique-date">{{ s.date }}</span></div>
         <div class="graphique" data-type="{{ s.graphique.type }}" data-serie='{{ s.graphique.points|tojson }}' data-unite="{{ s.graphique.unite }}" data-decimales="{{ s.graphique.decimales }}"></div>
       </div>
     </aside>
+  </div>
+
+  <div class="cartes-suite">
+    {% for c in s.cartes[1:] %}{% include "partials/carte.html" %}{% endfor %}
+  </div>
+  <div class="theme-pied">
+    {% if s.axe.note %}<p class="note-lecture">{{ s.axe.note }}</p>{% endif %}
+    <div class="sources">Sources : {{ s.axe.sources }}. Classes propres à chaque carte et à chaque métropole. Fond © OpenFreeMap, © OpenStreetMap.</div>
   </div>
 </article>

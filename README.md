@@ -1,26 +1,28 @@
 # OTD : Observatoire territorial dynamique
 
-Tableau de bord cartographique qui réunit, pour un territoire, des indicateurs issus de l'open data national, présentés thème par thème : carte, chiffres clés, évolution sur 10 ans, et un dossier PDF téléchargeable.
+Tableau de bord cartographique qui réunit, pour un territoire, des indicateurs issus de l'open data national, présentés thème par thème : carte, chiffres clés, évolutions, graphique, et un dossier PDF téléchargeable.
 
 **Site en ligne : https://otd-observatoire-territorial.vercel.app**
 
 > [!WARNING]
 > **Projet en cours de construction.**
-> - **Données en partie fictives :** 10 indicateurs sur 45 sont réels (thèmes « Accessibilité aux équipements », « Commerces de proximité », « Mobilités domicile-travail » et « Bornes de recharge électrique », sources INSEE et data.gouv.fr). Les autres valeurs sont générées pour la démonstration et ne décrivent pas la réalité. Un badge « Données réelles » ou « Fictif » le précise sur chaque indicateur.
-> - **Back-end en cours de refonte :** la base PostGIS, l'intégration automatique des autres sources et l'authentification ne sont pas encore branchées. Les pages de connexion et d'inscription sont visuelles : aucun compte n'est créé.
+> - **195 indicateurs, tous issus de données réelles.** Trois thèmes prévus (espaces verts, zones d'activité, îlots de chaleur) et quelques indicateurs isolés sont masqués en attendant leurs données.
+> - **Back-end en cours de refonte :** la base PostGIS et l'intégration automatique des autres sources ne sont pas encore branchées.
 
 ![Tableau de bord de l'OTD](docs/capture-tableau-de-bord.png)
 
 ## Ce que fait le site aujourd'hui
 
 - **Territoires :** Nantes Métropole (24 communes) et Rennes Métropole (43 communes), à la maille commune.
-- **15 thèmes en 6 piliers, 45 indicateurs :** cadre de vie et services, foncier et habitat, mobilités, environnement et risques, administratif, énergies.
-- **Sélection libre :** chaque thème coché ajoute sa carte choroplèthe (5 classes par quantiles), 3 indicateurs et un graphique (évolution, ou répartition pour les données réelles).
-- **Équipements sur la carte :** médecins généralistes, commerces alimentaires et bornes de recharge, avec une icône par type.
+- **23 thèmes en 7 piliers, 195 indicateurs :** population et économie, cadre de vie et services, foncier et habitat, mobilités, environnement et risques, administratif, énergies.
+- **Sélection libre :** chaque thème coché ajoute trois cartes complémentaires, ses indicateurs (3 à 15, dans une liste défilante) et un graphique. Un clic sur un indicateur ajoute sa carte et actualise le graphique. Les cartes d'un thème se déplacent et zooment ensemble.
+- **Sémiologie adaptée à la donnée :** cercles proportionnels pour les quantités, aplats pour les taux, deux teintes autour de zéro pour les soldes, hachures pour les données absentes. Classes par seuils naturels (Jenks), bornes réelles en légende, échelle et nord sur chaque carte.
+- **Équipements sur la carte :** médecins généralistes, commerces alimentaires, bornes de recharge et composteurs partagés, avec une icône par type.
 - **Flux domicile-travail :** lignes entre communes, d'épaisseur proportionnelle au nombre d'actifs.
-- **Partage :** l'URL reprend la sélection, ce qui permet de partager une vue.
+- **Partage :** l'URL reprend la sélection et les cartes choisies, ce qui permet de partager une vue.
+- **Comptes (facultatifs) :** inscription par e-mail, sélections enregistrées, mot de passe oublié, suppression du compte. Chaque utilisateur n'accède qu'à ses lignes, par des règles posées dans la base.
 - **Recherche de commune :** zoom et mise en évidence sur la carte.
-- **Exports :** dossier PDF de la sélection (page de garde, sommaire, une page par thème), indicateurs en CSV (format long), cartes en PNG.
+- **Exports :** dossier PDF de la sélection (page de garde, sommaire, deux pages par thème : planche de cartes, puis chiffres), indicateurs en CSV (format long), cartes en PNG avec titre, légende, échelle et sources.
 
 ## Stack
 
@@ -28,12 +30,36 @@ Tableau de bord cartographique qui réunit, pour un territoire, des indicateurs 
 |--------|-------------|-------|
 | Front | Jinja2 + HTMX, MapLibre GL JS, Apache ECharts | Identique (React + Vite si besoin) |
 | API | FastAPI | FastAPI |
-| Données | Indicateurs réels issus de la BPE, du recensement et de la base des IRVE (fichiers), valeurs fictives pour le reste | PostgreSQL + PostGIS (schémas `raw`, `staging`, `ref`, `indic`, `diffusion`, `meta`) |
-| Intégration | Scripts Python + DuckDB (`pipeline/bpe.py`, `pipeline/mobpro.py`, `pipeline/irve.py`) | Pipeline Python + SQL (dbt), exécution planifiée |
+| Données | Indicateurs réels issus d'une vingtaine de sources nationales (fichiers JSON) | PostgreSQL + PostGIS (schémas `raw`, `staging`, `ref`, `indic`, `diffusion`, `meta`) |
+| Intégration | Scripts Python + DuckDB (`pipeline/`) et lecture directe d'API avec cache (`app/otd/sources_api.py`) | Pipeline Python + SQL (dbt), exécution planifiée |
 | Tuiles | GeoJSON servi par l'API | Tuiles vectorielles MVT (`ST_AsMVT` ou Martin) |
 | PDF | Impression navigateur (en ligne), Playwright (en local) | Idem, QGIS Server pour les atlas |
-| Accès | Pages visuelles sans comptes | Authentification et rôles public, partenaire, interne |
+| Accès | Consultation et exports libres, comptes Supabase pour enregistrer ses sélections | Rôles public, partenaire, interne |
 | Hébergement | Vercel | Vercel + base PostGIS hébergée |
+
+## Données réelles : vue d'ensemble
+
+| Script | Sources (sans clé d'accès) | Thèmes |
+|---|---|---|
+| `pipeline/insee.py` | API Melodi de l'INSEE : recensement 2023, populations légales, état civil, Filosofi, SIDE, capacité touristique | Population, revenus et emploi, entreprises, logement, mobilités |
+| `pipeline/nationales.py` | OFGL et DGFiP, Agence ORE, ODRÉ, ADEME (DPE), Géorisques, DVF, LOVAC et consommation d'espaces (Cerema), SSMSI, ONISR, ministère de l'Intérieur (élections), data.gouv.fr (vélo, arrêts, covoiturage, parc automobile) | Finances, énergie, risques, logement, urbanisation, sécurité, mobilités, élections |
+| `pipeline/equipements.py` | Base permanente des équipements 2025 (INSEE) | Santé, enseignement, sport et culture, commerces, services publics |
+| `pipeline/bpe.py`, `mobpro.py`, `irve.py` | Voir ci-dessous | Distances, flux domicile-travail, bornes |
+
+Règles de calcul communes :
+
+- La valeur d'un territoire se calcule sur les sommes (total des numérateurs sur total des dénominateurs), jamais en moyennant les taux des communes. Les exceptions (médianes fournies ou recalculées, moyennes de communes, taux d'imposition pondérés) sont signalées sur la vignette.
+- Une commune sans donnée (secret statistique, moins de dix ventes) est hachurée sur la carte et absente du CSV.
+- Une évolution n'est affichée que si la source permet de comparer deux années. Les relevés cyclables et la vacance LOVAC n'en ont pas : leur méthode ou leur couverture a changé.
+
+```bash
+python -m pip install -r pipeline/requirements.txt
+python pipeline/insee.py
+python pipeline/equipements.py
+python pipeline/nationales.py            # ou une seule source : python pipeline/nationales.py dvf
+```
+
+Les réponses sont gardées dans `donnees_brutes/` (hors dépôt). Pour tout actualiser, vider `donnees_brutes/api/`. Les fichiers annuels ont une adresse versionnée, à changer dans le script à chaque nouveau millésime.
 
 ## Données réelles : les équipements
 
@@ -63,7 +89,7 @@ python pipeline/bpe.py
 | Actifs travaillant hors de leur commune | Part des actifs en emploi dont la commune de travail n'est pas celle de résidence |
 | Actifs travaillant dans le premier pôle d'emploi hors de leur commune | Pour chaque commune, part des actifs qui travaillent dans la première destination extérieure |
 
-Les lignes de la carte additionnent les deux sens et relient les mairies. Seuls les flux de 200 actifs ou plus entre communes du territoire sont tracés. Limites : le recensement procède par sondage, les petits flux sont donc imprécis. La part modale de la voiture reste fictive, car cette base ne donne pas le mode de transport.
+Les lignes de la carte additionnent les deux sens et relient les mairies. Seuls les flux de 200 actifs ou plus entre communes du territoire sont tracés. Limites : le recensement procède par sondage, les petits flux sont donc imprécis.
 
 ```bash
 python pipeline/mobpro.py
@@ -85,20 +111,27 @@ Limites : la base repose sur les déclarations des opérateurs. Une partie des p
 python pipeline/irve.py
 ```
 
+## Données en direct par API : les composteurs partagés
+
+Ce thème n'utilise pas de script : le site interroge les API open data de [Nantes Métropole](https://data.nantesmetropole.fr/explore/dataset/512042839_composteurs-quartier-nantes-metropole/) (inventaire de l'association Compostri) et de [Rennes Métropole](https://data.rennesmetropole.fr/explore/dataset/composteurs-collectifs/). La réponse est gardée 6 heures en mémoire. Si une API ne répond pas, le site utilise la copie de secours du dépôt et le signale.
+
+Les deux inventaires n'ont pas le même périmètre, leurs chiffres ne sont donc pas comparables. Ces données sont sous licence ODbL : les copies de `app/otd/secours/` restent sous cette licence.
+
 ## Sources prévues
 
-Pour les thèmes encore fictifs, les sources affichées sous chaque carte sont celles qui alimenteront les vrais indicateurs : INSEE (Filosofi, recensement), DVF, IGN (BD TOPO, contours IRIS), OCS GE, Géorisques, SDES, ODRÉ, OFGL, ADEME, ONPE.
+Pour les indicateurs masqués, les sources envisagées sont OCS GE et BD TOPO (IGN), OpenStreetMap, Landsat et Sentinel-2, SIRENE et cadastre. Restent aussi à trouver à la maille communale : les logements autorisés (Sitadel) et la précarité énergétique (ONPE).
 
 ## Feuille de route
 
 1. ~~Maquette et front V1 avec données fictives~~ (fait)
 2. ~~Premières données réelles : équipements (BPE), flux domicile-travail (recensement), bornes de recharge (IRVE)~~ (fait)
-3. Socle de données : base PostGIS, référentiels géographiques (communes, IRIS), modèle d'indicateurs
-4. Premier thème alimenté par la base : logement (DVF)
-5. Branchement de l'API sur la base, thème par thème
-6. Automatisation des mises à jour et page « Sources et fraîcheur »
-7. Thèmes suivants, maille IRIS
-8. Authentification et rôles d'accès, export GeoPackage
+3. ~~Enrichissement par les API et fichiers nationaux : 195 indicateurs réels~~ (fait), données lues en direct (commencé : composteurs partagés)
+4. Socle de données : base PostGIS, référentiels géographiques (communes, IRIS), modèle d'indicateurs
+5. Premier thème alimenté par la base : logement (DVF)
+6. Branchement de l'API sur la base, thème par thème
+7. Automatisation des mises à jour et page « Sources et fraîcheur »
+8. Thèmes suivants, maille IRIS
+9. ~~Authentification~~ (fait), rôles d'accès, export GeoPackage
 
 ## Lancer en local
 

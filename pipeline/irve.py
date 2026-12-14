@@ -26,6 +26,7 @@ import duckdb
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "app"))
+from otd.geo import commune_du_point  # noqa: E402
 from otd.referentiel import TERRITOIRES  # noqa: E402
 
 BRUT = RACINE / "donnees_brutes"
@@ -46,17 +47,6 @@ def telecharger() -> Path:
         urllib.request.urlretrieve(URL, partiel)
         partiel.replace(chemin)
     return chemin
-
-
-def contient(geometrie: dict, x: float, y: float) -> bool:
-    """Point dans polygone, par parité des traversées (gère trous et multipolygones)."""
-    polygones = [geometrie["coordinates"]] if geometrie["type"] == "Polygon" else geometrie["coordinates"]
-    dedans = False
-    for anneau in (a for p in polygones for a in p):
-        for (x1, y1), (x2, y2) in zip(anneau, anneau[1:]):
-            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
-                dedans = not dedans
-    return dedans
 
 
 def position_contredite(p: dict, dep: str) -> bool:
@@ -99,8 +89,7 @@ def main() -> None:
         points = []
         for ligne in cur.fetchall():
             p = dict(zip(noms, ligne))
-            p["commune"] = next((f["properties"]["code"] for f in communes
-                                 if contient(f["geometry"], p["x"], p["y"])), None)
+            p["commune"] = commune_du_point(communes, p["x"], p["y"])
             if p["commune"]:
                 points.append(p)
         bruts = len(points)

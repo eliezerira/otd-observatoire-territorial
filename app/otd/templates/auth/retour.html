@@ -1,0 +1,37 @@
+{% extends "auth/base.html" %}
+{% block titre %}Votre compte{% endblock %}
+{% block contenu %}
+<div class="auth-etape auth-carte" data-etape="confirme" hidden>
+  <h1>Adresse confirmée</h1>
+  <p>Votre compte est prêt. Vous pouvez vous connecter.</p>
+  <a href="/connexion" class="auth-bouton auth-bouton-court">Se connecter</a>
+</div>
+
+<div class="auth-etape auth-carte" data-etape="invalide" hidden>
+  <h1>Lien invalide ou expiré</h1>
+  <p>Un lien ne sert qu’une fois et pendant une durée limitée. Si votre adresse est déjà confirmée, connectez-vous. Sinon, demandez un nouveau lien.</p>
+  <div class="auth-actions">
+    <a href="/connexion" class="auth-bouton auth-bouton-court">Se connecter</a>
+    <a href="/mot-de-passe-oublie" class="auth-retour">Mot de passe oublié</a>
+  </div>
+</div>
+
+<div class="auth-etape" data-etape="formulaire" hidden>
+  <div class="auth-tete">
+    <h1>Nouveau mot de passe</h1>
+    <p>Choisissez le nouveau mot de passe de votre compte. Vos autres appareils seront déconnectés.</p>
+  </div>
+  <form class="auth-form" data-action="/compte/mot-de-passe" method="post" novalidate>
+    {% with libelle = "Nouveau mot de passe" %}{% include "auth/champ_mot_de_passe.html" %}{% endwith %}
+    <p class="auth-erreur" role="alert" hidden></p>
+    <button type="submit" class="auth-bouton">Enregistrer</button>
+  </form>
+</div>
+
+<div class="auth-etape auth-carte" data-etape="change" hidden>
+  <h1>Mot de passe modifié</h1>
+  <p>Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</p>
+  <a href="/connexion" class="auth-bouton auth-bouton-court">Se connecter</a>
+</div>
+<noscript><p class="auth-info">Cette page a besoin de JavaScript pour lire le lien reçu par e-mail.</p></noscript>
+{% endblock %}
