@@ -69,6 +69,8 @@ MESSAGES = {
     "PGRST205": ("L’enregistrement des sélections n’est pas encore ouvert.", 503),
     "PGRST202": ("Cette action n’est pas encore ouverte.", 503),
 }
+# Appels qui envoient un e-mail : une erreur 5xx y vient presque toujours du service d'envoi
+ENVOIS = ("/auth/v1/signup", "/auth/v1/resend", "/auth/v1/recover")
 INDISPONIBLE = ErreurCompte("Le service de comptes est indisponible. Réessayez dans un instant.", 503)
 
 
@@ -93,7 +95,10 @@ def _appel(methode: str, chemin: str, corps: dict | None = None, jeton: str | No
         if code in MESSAGES:
             raise ErreurCompte(*MESSAGES[code]) from None
         # jamais le corps de la requête dans le journal : il peut contenir un mot de passe
-        journal.warning("Supabase %s %s : %s %s", methode, chemin.split("?")[0], erreur.code, code)
+        journal.warning("Supabase %s %s : %s %s %s", methode, chemin.split("?")[0], erreur.code, code,
+                        str(detail.get("msg") or detail.get("message") or "")[:200])
+        if erreur.code >= 500 and chemin.startswith(ENVOIS):
+            raise ErreurCompte("L’e-mail n’a pas pu être envoyé. Réessayez plus tard.", 503) from None
         if erreur.code in (401, 403):
             raise ErreurCompte("Session expirée ou lien invalide.", 401) from None
         if erreur.code == 429:
