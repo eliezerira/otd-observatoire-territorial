@@ -121,17 +121,6 @@ Les deux inventaires n'ont pas le même périmètre, leurs chiffres ne sont donc
 
 Pour les indicateurs masqués, les sources envisagées sont OCS GE et BD TOPO (IGN), OpenStreetMap, Landsat et Sentinel-2, SIRENE et cadastre. Restent aussi à trouver à la maille communale : les logements autorisés (Sitadel) et la précarité énergétique (ONPE).
 
-## Feuille de route
-
-1. ~~Maquette et front V1 avec données fictives~~ (fait)
-2. ~~Premières données réelles : équipements (BPE), flux domicile-travail (recensement), bornes de recharge (IRVE)~~ (fait)
-3. ~~Enrichissement par les API et fichiers nationaux : 195 indicateurs réels~~ (fait), données lues en direct (commencé : composteurs partagés)
-4. Socle de données : base PostGIS, référentiels géographiques (communes, IRIS), modèle d'indicateurs
-5. Premier thème alimenté par la base : logement (DVF)
-6. Branchement de l'API sur la base, thème par thème
-7. Automatisation des mises à jour et page « Sources et fraîcheur »
-8. Thèmes suivants, maille IRIS
-9. ~~Authentification~~ (fait), rôles d'accès, export GeoPackage
 
 ## Lancer en local
 
